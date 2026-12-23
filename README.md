@@ -1,0 +1,49 @@
+# hass-growbox-companion
+
+HACS-ready Home Assistant custom integration pairing with the domain-agnostic ESPHome [`growbox_controller`](https://github.com/ofedotov/esphome-growbox-controller) component. Provides plant and phenophase selection, setpoint synchronization, derived physiology metrics (VPD, dew point, PPFD, DLI, GDD, PTR, root-air delta T), optimal min/max envelope sensors, and a built-in-card Lovelace dashboard generator.
+
+## Features
+
+- **Multi-instance Config Flow:** Bind one companion entry per growbox. Selecting an ESPHome device auto-discovers its `number.*` setpoints, sensors, binary sensors, text sensors, and auto-mode switches from the entity registry, with manual overrides.
+- **Built-in plant catalog (5 species, bilingual EN/RU labels):**
+  1. `paulownia` — Paulownia / Павловния (*Paulownia tomentosa*)
+  2. `gleditsia_triacanthos` — Honey Locust / Гледичия трёхколючковая (*Gleditsia triacanthos*)
+  3. `pinus_sylvestris` — Scots Pine / Сосна обычная (*Pinus sylvestris*)
+  4. `corylus_colurna` — Turkish Hazel / Лещина медвежья (*Corylus colurna*)
+  5. `thuja_cuttings` — Thuja Cuttings / Черенкование туи (*Thuja occidentalis*)
+- **Custom catalog layers:** Built-in `data/plants.json` -> optional custom JSON directory (`*.json`) -> UI Options Flow / service overrides persisted in Home Assistant `Store`.
+- **Safe setpoint synchronization:** Pushes setpoints to ESPHome `number.*` entities on plant/phase change, Advance Phase, or Apply Phase Setpoints. Does not overwrite manual ESPHome edits between switches; reports drift via `binary_sensor.*_setpoints_synced`.
+- **Optimal bands & derived physiology:** Exposes 12 optimal envelope sensors (`optimal_*_min`, `optimal_*_max`, `optimal_*_target`), 10 derived physiology sensors (`air_vpd`, `dew_point`, `ppfd`, `projected_dli`, `root_air_delta_t`, `daily_gdd`, `cumulative_gdd`, `daily_dli`, `cumulative_dli`, `ptr`), and 3 status/progress sensors (`climate_status`, `phase_progress`, `phase_eta_days`).
+- **Built-in cards only:** Dashboard generator emits Lovelace YAML using only `sections`, `heading`, `conditional`, `tile`, `markdown`, and `history-graph` (plotting live metrics against optimal min/max envelope lines).
+- **Localizations:** `strings.json`, `translations/en.json`, `translations/ru.json`, `translations/uk.json`.
+
+## Installation
+
+### Via HACS
+1. Add `https://github.com/ofedotov/hass-growbox-companion` as a custom repository in HACS (category: Integration).
+2. Install **GrowBox Companion** and restart Home Assistant.
+3. Go to **Settings -> Devices & Services -> Add Integration -> GrowBox Companion**.
+
+### Manual
+Copy `custom_components/growbox_companion` into `<config>/custom_components/growbox_companion` and restart Home Assistant.
+
+## Services
+
+- `growbox_companion.apply_phase_setpoints` — push active phase setpoints to mapped ESPHome `number.*` entities.
+- `growbox_companion.advance_phase` — move to next phase and push setpoints.
+- `growbox_companion.reset_cycle` — clear GDD/DLI accumulators, update sow date, return to first phase.
+- `growbox_companion.set_sow_date` — update sow/start date without resetting GDD/DLI.
+- `growbox_companion.upsert_plant` — create or override a plant profile in storage.
+- `growbox_companion.delete_plant` — delete a custom plant or revert a built-in override.
+- `growbox_companion.reload_catalog` — reload built-in, directory JSON, and stored overrides.
+- `growbox_companion.generate_dashboard` — returns Lovelace YAML (`SupportsResponse.ONLY`).
+
+## Example Dashboard
+
+See [dashboards/growbox_companion_dashboard.yaml](dashboards/growbox_companion_dashboard.yaml), generated via `dashboard.generate_dashboard_yaml()`.
+
+## Host Tests
+
+```bash
+python3 -m unittest discover -s tests -p "test_*.py" -v
+```

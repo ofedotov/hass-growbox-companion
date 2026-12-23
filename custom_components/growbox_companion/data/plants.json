@@ -1,0 +1,795 @@
+{
+  "version": 1,
+  "plants": [
+    {
+      "id": "paulownia",
+      "name": "Paulownia / Павловния",
+      "latin_name": "Paulownia tomentosa",
+      "base_temp_c": 10.0,
+      "upper_temp_c": 30.0,
+      "notes": "Surface-sown light-dependent germination; warm humid start followed by gradual acclimation.",
+      "phases": [
+        {
+          "id": "germination",
+          "name": "Germination / Прорастание",
+          "notes": "High warmth and humidity under dome; keep surface moist without flooding.",
+          "setpoints": {
+            "photoperiod_hours": 16.0,
+            "day_target_temp": 27.0,
+            "night_target_temp": 25.0,
+            "target_vpd": 0.65,
+            "circulation_day_speed": 25.0,
+            "circulation_night_speed": 15.0,
+            "exhaust_base_speed": 0.0,
+            "start_moisture": 35.0,
+            "target_moisture": 50.0
+          },
+          "optimal": {
+            "temp_day_min": 25.0,
+            "temp_day_max": 28.0,
+            "temp_night_min": 23.0,
+            "temp_night_max": 27.0,
+            "vpd_min": 0.45,
+            "vpd_max": 0.85,
+            "moisture_min": 35.0,
+            "moisture_max": 55.0,
+            "ppfd_min": 80.0,
+            "ppfd_max": 150.0,
+            "dli_min": 4.5,
+            "dli_max": 8.5,
+            "ec_min": 0.0,
+            "ec_max": 400.0
+          },
+          "advancement": {
+            "min_days": 10,
+            "gdd_target": 110.0,
+            "dli_target": 0.0
+          }
+        },
+        {
+          "id": "early_seedling",
+          "name": "Early Seedling / Ранняя рассада",
+          "notes": "Remove dome gradually once first true leaves appear; increase airflow.",
+          "setpoints": {
+            "photoperiod_hours": 16.0,
+            "day_target_temp": 23.5,
+            "night_target_temp": 20.0,
+            "target_vpd": 0.90,
+            "circulation_day_speed": 50.0,
+            "circulation_night_speed": 30.0,
+            "exhaust_base_speed": 0.0,
+            "start_moisture": 30.0,
+            "target_moisture": 45.0
+          },
+          "optimal": {
+            "temp_day_min": 21.5,
+            "temp_day_max": 25.5,
+            "temp_night_min": 18.0,
+            "temp_night_max": 22.0,
+            "vpd_min": 0.70,
+            "vpd_max": 1.10,
+            "moisture_min": 28.0,
+            "moisture_max": 48.0,
+            "ppfd_min": 120.0,
+            "ppfd_max": 220.0,
+            "dli_min": 7.0,
+            "dli_max": 12.5,
+            "ec_min": 300.0,
+            "ec_max": 800.0
+          },
+          "advancement": {
+            "min_days": 14,
+            "gdd_target": 260.0,
+            "dli_target": 90.0
+          }
+        },
+        {
+          "id": "vegetative",
+          "name": "Vegetative / Вегетация",
+          "notes": "Active leaf and root expansion in 1.5-5 L containers.",
+          "setpoints": {
+            "photoperiod_hours": 15.0,
+            "day_target_temp": 22.5,
+            "night_target_temp": 18.5,
+            "target_vpd": 1.10,
+            "circulation_day_speed": 65.0,
+            "circulation_night_speed": 35.0,
+            "exhaust_base_speed": 15.0,
+            "start_moisture": 28.0,
+            "target_moisture": 44.0
+          },
+          "optimal": {
+            "temp_day_min": 20.0,
+            "temp_day_max": 25.0,
+            "temp_night_min": 16.5,
+            "temp_night_max": 20.5,
+            "vpd_min": 0.85,
+            "vpd_max": 1.35,
+            "moisture_min": 26.0,
+            "moisture_max": 48.0,
+            "ppfd_min": 240.0,
+            "ppfd_max": 400.0,
+            "dli_min": 13.0,
+            "dli_max": 21.5,
+            "ec_min": 600.0,
+            "ec_max": 1400.0
+          },
+          "advancement": {
+            "min_days": 35,
+            "gdd_target": 700.0,
+            "dli_target": 500.0
+          }
+        },
+        {
+          "id": "hardening",
+          "name": "Hardening / Закалка",
+          "notes": "Cooler air, higher VPD, and drier substrate before outdoor transplanting.",
+          "setpoints": {
+            "photoperiod_hours": 14.0,
+            "day_target_temp": 18.0,
+            "night_target_temp": 14.0,
+            "target_vpd": 1.30,
+            "circulation_day_speed": 70.0,
+            "circulation_night_speed": 40.0,
+            "exhaust_base_speed": 30.0,
+            "start_moisture": 22.0,
+            "target_moisture": 36.0
+          },
+          "optimal": {
+            "temp_day_min": 15.0,
+            "temp_day_max": 21.0,
+            "temp_night_min": 11.0,
+            "temp_night_max": 17.0,
+            "vpd_min": 1.00,
+            "vpd_max": 1.60,
+            "moisture_min": 20.0,
+            "moisture_max": 40.0,
+            "ppfd_min": 300.0,
+            "ppfd_max": 500.0,
+            "dli_min": 15.0,
+            "dli_max": 25.0,
+            "ec_min": 500.0,
+            "ec_max": 1200.0
+          },
+          "advancement": {
+            "min_days": 14,
+            "gdd_target": 850.0,
+            "dli_target": 650.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gleditsia_triacanthos",
+      "name": "Honey Locust / Гледичия трёхколючковая",
+      "latin_name": "Gleditsia triacanthos",
+      "base_temp_c": 8.0,
+      "upper_temp_c": 32.0,
+      "notes": "Scarify seeds before sowing; drought-tolerant legume preferring moderate substrate moisture.",
+      "phases": [
+        {
+          "id": "germination",
+          "name": "Germination / Прорастание",
+          "notes": "Warm aerated substrate after hot-water scarification.",
+          "setpoints": {
+            "photoperiod_hours": 16.0,
+            "day_target_temp": 25.0,
+            "night_target_temp": 21.0,
+            "target_vpd": 0.80,
+            "circulation_day_speed": 30.0,
+            "circulation_night_speed": 15.0,
+            "exhaust_base_speed": 0.0,
+            "start_moisture": 32.0,
+            "target_moisture": 48.0
+          },
+          "optimal": {
+            "temp_day_min": 22.0,
+            "temp_day_max": 28.0,
+            "temp_night_min": 18.0,
+            "temp_night_max": 24.0,
+            "vpd_min": 0.60,
+            "vpd_max": 1.05,
+            "moisture_min": 30.0,
+            "moisture_max": 52.0,
+            "ppfd_min": 80.0,
+            "ppfd_max": 160.0,
+            "dli_min": 4.5,
+            "dli_max": 9.0,
+            "ec_min": 0.0,
+            "ec_max": 400.0
+          },
+          "advancement": {
+            "min_days": 8,
+            "gdd_target": 100.0,
+            "dli_target": 0.0
+          }
+        },
+        {
+          "id": "seedling",
+          "name": "Seedling / Сеянец",
+          "notes": "Encourage deep taproot development in tall containers.",
+          "setpoints": {
+            "photoperiod_hours": 16.0,
+            "day_target_temp": 23.0,
+            "night_target_temp": 18.5,
+            "target_vpd": 1.00,
+            "circulation_day_speed": 50.0,
+            "circulation_night_speed": 30.0,
+            "exhaust_base_speed": 10.0,
+            "start_moisture": 26.0,
+            "target_moisture": 42.0
+          },
+          "optimal": {
+            "temp_day_min": 20.0,
+            "temp_day_max": 26.0,
+            "temp_night_min": 16.0,
+            "temp_night_max": 21.0,
+            "vpd_min": 0.80,
+            "vpd_max": 1.25,
+            "moisture_min": 24.0,
+            "moisture_max": 46.0,
+            "ppfd_min": 180.0,
+            "ppfd_max": 300.0,
+            "dli_min": 10.0,
+            "dli_max": 17.0,
+            "ec_min": 300.0,
+            "ec_max": 900.0
+          },
+          "advancement": {
+            "min_days": 21,
+            "gdd_target": 340.0,
+            "dli_target": 200.0
+          }
+        },
+        {
+          "id": "vegetative",
+          "name": "Vegetative / Вегетация",
+          "notes": "High light, strong airflow, and wet-dry root-zone cycles.",
+          "setpoints": {
+            "photoperiod_hours": 15.0,
+            "day_target_temp": 23.5,
+            "night_target_temp": 18.0,
+            "target_vpd": 1.20,
+            "circulation_day_speed": 65.0,
+            "circulation_night_speed": 35.0,
+            "exhaust_base_speed": 20.0,
+            "start_moisture": 22.0,
+            "target_moisture": 38.0
+          },
+          "optimal": {
+            "temp_day_min": 20.0,
+            "temp_day_max": 27.0,
+            "temp_night_min": 15.0,
+            "temp_night_max": 21.0,
+            "vpd_min": 0.90,
+            "vpd_max": 1.50,
+            "moisture_min": 20.0,
+            "moisture_max": 42.0,
+            "ppfd_min": 280.0,
+            "ppfd_max": 450.0,
+            "dli_min": 15.0,
+            "dli_max": 24.0,
+            "ec_min": 500.0,
+            "ec_max": 1200.0
+          },
+          "advancement": {
+            "min_days": 30,
+            "gdd_target": 750.0,
+            "dli_target": 550.0
+          }
+        },
+        {
+          "id": "hardening",
+          "name": "Hardening / Закалка",
+          "notes": "Lignify stem with lower temperatures and reduced watering.",
+          "setpoints": {
+            "photoperiod_hours": 14.0,
+            "day_target_temp": 17.5,
+            "night_target_temp": 12.5,
+            "target_vpd": 1.40,
+            "circulation_day_speed": 70.0,
+            "circulation_night_speed": 40.0,
+            "exhaust_base_speed": 35.0,
+            "start_moisture": 18.0,
+            "target_moisture": 32.0
+          },
+          "optimal": {
+            "temp_day_min": 14.0,
+            "temp_day_max": 21.0,
+            "temp_night_min": 9.0,
+            "temp_night_max": 16.0,
+            "vpd_min": 1.05,
+            "vpd_max": 1.75,
+            "moisture_min": 16.0,
+            "moisture_max": 36.0,
+            "ppfd_min": 320.0,
+            "ppfd_max": 520.0,
+            "dli_min": 16.0,
+            "dli_max": 26.0,
+            "ec_min": 400.0,
+            "ec_max": 1000.0
+          },
+          "advancement": {
+            "min_days": 14,
+            "gdd_target": 900.0,
+            "dli_target": 700.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "pinus_sylvestris",
+      "name": "Scots Pine / Сосна обычная",
+      "latin_name": "Pinus sylvestris",
+      "base_temp_c": 5.0,
+      "upper_temp_c": 26.0,
+      "notes": "Cool conifer regime; avoid overheating and stagnant damp air to prevent damping-off.",
+      "phases": [
+        {
+          "id": "stratification",
+          "name": "Stratification / Стратификация",
+          "notes": "Cold moist stratification in dark (typically 30-45 days at 2-6 C).",
+          "setpoints": {
+            "photoperiod_hours": 0.0,
+            "day_target_temp": 5.0,
+            "night_target_temp": 5.0,
+            "target_vpd": 0.25,
+            "circulation_day_speed": 20.0,
+            "circulation_night_speed": 20.0,
+            "exhaust_base_speed": 0.0,
+            "start_moisture": 45.0,
+            "target_moisture": 60.0
+          },
+          "optimal": {
+            "temp_day_min": 2.0,
+            "temp_day_max": 6.0,
+            "temp_night_min": 2.0,
+            "temp_night_max": 6.0,
+            "vpd_min": 0.10,
+            "vpd_max": 0.40,
+            "moisture_min": 40.0,
+            "moisture_max": 65.0,
+            "ppfd_min": 0.0,
+            "ppfd_max": 20.0,
+            "dli_min": 0.0,
+            "dli_max": 0.5,
+            "ec_min": 0.0,
+            "ec_max": 200.0
+          },
+          "advancement": {
+            "min_days": 30,
+            "gdd_target": 0.0,
+            "dli_target": 0.0
+          }
+        },
+        {
+          "id": "germination",
+          "name": "Germination / Прорастание",
+          "notes": "Moderate temperature with steady airflow to suppress fungal damping-off.",
+          "setpoints": {
+            "photoperiod_hours": 16.0,
+            "day_target_temp": 20.0,
+            "night_target_temp": 16.0,
+            "target_vpd": 0.75,
+            "circulation_day_speed": 45.0,
+            "circulation_night_speed": 30.0,
+            "exhaust_base_speed": 10.0,
+            "start_moisture": 30.0,
+            "target_moisture": 44.0
+          },
+          "optimal": {
+            "temp_day_min": 18.0,
+            "temp_day_max": 22.0,
+            "temp_night_min": 14.0,
+            "temp_night_max": 18.0,
+            "vpd_min": 0.55,
+            "vpd_max": 0.95,
+            "moisture_min": 28.0,
+            "moisture_max": 48.0,
+            "ppfd_min": 120.0,
+            "ppfd_max": 220.0,
+            "dli_min": 7.0,
+            "dli_max": 12.5,
+            "ec_min": 0.0,
+            "ec_max": 350.0
+          },
+          "advancement": {
+            "min_days": 14,
+            "gdd_target": 160.0,
+            "dli_target": 80.0
+          }
+        },
+        {
+          "id": "seedling",
+          "name": "Seedling / Сеянец",
+          "notes": "Cool temperatures, low EC, strong air circulation.",
+          "setpoints": {
+            "photoperiod_hours": 16.0,
+            "day_target_temp": 19.5,
+            "night_target_temp": 14.5,
+            "target_vpd": 1.00,
+            "circulation_day_speed": 65.0,
+            "circulation_night_speed": 40.0,
+            "exhaust_base_speed": 20.0,
+            "start_moisture": 24.0,
+            "target_moisture": 38.0
+          },
+          "optimal": {
+            "temp_day_min": 17.0,
+            "temp_day_max": 22.0,
+            "temp_night_min": 12.0,
+            "temp_night_max": 17.0,
+            "vpd_min": 0.75,
+            "vpd_max": 1.25,
+            "moisture_min": 22.0,
+            "moisture_max": 42.0,
+            "ppfd_min": 220.0,
+            "ppfd_max": 380.0,
+            "dli_min": 12.5,
+            "dli_max": 21.5,
+            "ec_min": 250.0,
+            "ec_max": 700.0
+          },
+          "advancement": {
+            "min_days": 35,
+            "gdd_target": 550.0,
+            "dli_target": 450.0
+          }
+        },
+        {
+          "id": "hardening",
+          "name": "Hardening / Закалка",
+          "notes": "Shortened photoperiod and cool air to trigger bud set.",
+          "setpoints": {
+            "photoperiod_hours": 12.0,
+            "day_target_temp": 15.0,
+            "night_target_temp": 10.0,
+            "target_vpd": 1.25,
+            "circulation_day_speed": 75.0,
+            "circulation_night_speed": 45.0,
+            "exhaust_base_speed": 35.0,
+            "start_moisture": 18.0,
+            "target_moisture": 32.0
+          },
+          "optimal": {
+            "temp_day_min": 11.0,
+            "temp_day_max": 18.0,
+            "temp_night_min": 6.0,
+            "temp_night_max": 13.0,
+            "vpd_min": 0.90,
+            "vpd_max": 1.55,
+            "moisture_min": 16.0,
+            "moisture_max": 36.0,
+            "ppfd_min": 280.0,
+            "ppfd_max": 480.0,
+            "dli_min": 12.0,
+            "dli_max": 21.0,
+            "ec_min": 250.0,
+            "ec_max": 650.0
+          },
+          "advancement": {
+            "min_days": 21,
+            "gdd_target": 750.0,
+            "dli_target": 650.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "corylus_colurna",
+      "name": "Turkish Hazel / Лещина медвежья",
+      "latin_name": "Corylus colurna",
+      "base_temp_c": 5.0,
+      "upper_temp_c": 28.0,
+      "notes": "Long cold moist stratification required; deep root container recommended.",
+      "phases": [
+        {
+          "id": "stratification",
+          "name": "Stratification / Стратификация",
+          "notes": "Cold moist stratification in perlite/peat (typically 90+ days at 2-6 C).",
+          "setpoints": {
+            "photoperiod_hours": 0.0,
+            "day_target_temp": 5.0,
+            "night_target_temp": 5.0,
+            "target_vpd": 0.25,
+            "circulation_day_speed": 20.0,
+            "circulation_night_speed": 20.0,
+            "exhaust_base_speed": 0.0,
+            "start_moisture": 45.0,
+            "target_moisture": 60.0
+          },
+          "optimal": {
+            "temp_day_min": 2.0,
+            "temp_day_max": 6.0,
+            "temp_night_min": 2.0,
+            "temp_night_max": 6.0,
+            "vpd_min": 0.10,
+            "vpd_max": 0.40,
+            "moisture_min": 40.0,
+            "moisture_max": 65.0,
+            "ppfd_min": 0.0,
+            "ppfd_max": 20.0,
+            "dli_min": 0.0,
+            "dli_max": 0.5,
+            "ec_min": 0.0,
+            "ec_max": 250.0
+          },
+          "advancement": {
+            "min_days": 90,
+            "gdd_target": 0.0,
+            "dli_target": 0.0
+          }
+        },
+        {
+          "id": "germination",
+          "name": "Germination / Прорастание",
+          "notes": "Cool-moderate warmth prevents secondary dormancy.",
+          "setpoints": {
+            "photoperiod_hours": 15.0,
+            "day_target_temp": 21.0,
+            "night_target_temp": 16.0,
+            "target_vpd": 0.75,
+            "circulation_day_speed": 35.0,
+            "circulation_night_speed": 20.0,
+            "exhaust_base_speed": 5.0,
+            "start_moisture": 34.0,
+            "target_moisture": 48.0
+          },
+          "optimal": {
+            "temp_day_min": 18.0,
+            "temp_day_max": 23.0,
+            "temp_night_min": 14.0,
+            "temp_night_max": 18.0,
+            "vpd_min": 0.55,
+            "vpd_max": 0.95,
+            "moisture_min": 32.0,
+            "moisture_max": 52.0,
+            "ppfd_min": 100.0,
+            "ppfd_max": 200.0,
+            "dli_min": 5.5,
+            "dli_max": 11.0,
+            "ec_min": 100.0,
+            "ec_max": 450.0
+          },
+          "advancement": {
+            "min_days": 14,
+            "gdd_target": 170.0,
+            "dli_target": 60.0
+          }
+        },
+        {
+          "id": "vegetative",
+          "name": "Vegetative / Вегетация",
+          "notes": "Steady root growth with moderate light and balanced feeding.",
+          "setpoints": {
+            "photoperiod_hours": 15.0,
+            "day_target_temp": 21.0,
+            "night_target_temp": 15.5,
+            "target_vpd": 1.05,
+            "circulation_day_speed": 60.0,
+            "circulation_night_speed": 35.0,
+            "exhaust_base_speed": 15.0,
+            "start_moisture": 28.0,
+            "target_moisture": 44.0
+          },
+          "optimal": {
+            "temp_day_min": 18.0,
+            "temp_day_max": 24.0,
+            "temp_night_min": 13.0,
+            "temp_night_max": 18.0,
+            "vpd_min": 0.80,
+            "vpd_max": 1.30,
+            "moisture_min": 26.0,
+            "moisture_max": 48.0,
+            "ppfd_min": 200.0,
+            "ppfd_max": 350.0,
+            "dli_min": 11.0,
+            "dli_max": 19.0,
+            "ec_min": 400.0,
+            "ec_max": 1000.0
+          },
+          "advancement": {
+            "min_days": 40,
+            "gdd_target": 650.0,
+            "dli_target": 480.0
+          }
+        },
+        {
+          "id": "hardening",
+          "name": "Hardening / Закалка",
+          "notes": "Gradual cooling and moisture reduction ahead of planting out.",
+          "setpoints": {
+            "photoperiod_hours": 13.0,
+            "day_target_temp": 16.0,
+            "night_target_temp": 11.0,
+            "target_vpd": 1.25,
+            "circulation_day_speed": 70.0,
+            "circulation_night_speed": 40.0,
+            "exhaust_base_speed": 30.0,
+            "start_moisture": 22.0,
+            "target_moisture": 36.0
+          },
+          "optimal": {
+            "temp_day_min": 12.0,
+            "temp_day_max": 19.0,
+            "temp_night_min": 7.0,
+            "temp_night_max": 14.0,
+            "vpd_min": 0.95,
+            "vpd_max": 1.55,
+            "moisture_min": 20.0,
+            "moisture_max": 40.0,
+            "ppfd_min": 250.0,
+            "ppfd_max": 420.0,
+            "dli_min": 12.0,
+            "dli_max": 20.0,
+            "ec_min": 350.0,
+            "ec_max": 900.0
+          },
+          "advancement": {
+            "min_days": 14,
+            "gdd_target": 800.0,
+            "dli_target": 620.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "thuja_cuttings",
+      "name": "Thuja Cuttings / Черенкование туи",
+      "latin_name": "Thuja occidentalis",
+      "base_temp_c": 6.0,
+      "upper_temp_c": 27.0,
+      "notes": "Vegetative propagation with very low VPD during callus formation and gentle weaning.",
+      "phases": [
+        {
+          "id": "callus",
+          "name": "Callus / Каллус",
+          "notes": "High humidity, mild bottom heat, low light to minimize transpiration.",
+          "setpoints": {
+            "photoperiod_hours": 14.0,
+            "day_target_temp": 22.0,
+            "night_target_temp": 19.0,
+            "target_vpd": 0.40,
+            "circulation_day_speed": 25.0,
+            "circulation_night_speed": 20.0,
+            "exhaust_base_speed": 0.0,
+            "start_moisture": 48.0,
+            "target_moisture": 64.0
+          },
+          "optimal": {
+            "temp_day_min": 20.0,
+            "temp_day_max": 24.0,
+            "temp_night_min": 17.0,
+            "temp_night_max": 21.0,
+            "vpd_min": 0.25,
+            "vpd_max": 0.55,
+            "moisture_min": 45.0,
+            "moisture_max": 68.0,
+            "ppfd_min": 60.0,
+            "ppfd_max": 130.0,
+            "dli_min": 3.0,
+            "dli_max": 6.5,
+            "ec_min": 0.0,
+            "ec_max": 300.0
+          },
+          "advancement": {
+            "min_days": 21,
+            "gdd_target": 290.0,
+            "dli_target": 90.0
+          }
+        },
+        {
+          "id": "rooting",
+          "name": "Rooting / Укоренение",
+          "notes": "Slightly higher airflow and light once callus develops.",
+          "setpoints": {
+            "photoperiod_hours": 15.0,
+            "day_target_temp": 21.0,
+            "night_target_temp": 17.5,
+            "target_vpd": 0.55,
+            "circulation_day_speed": 40.0,
+            "circulation_night_speed": 25.0,
+            "exhaust_base_speed": 5.0,
+            "start_moisture": 42.0,
+            "target_moisture": 58.0
+          },
+          "optimal": {
+            "temp_day_min": 19.0,
+            "temp_day_max": 23.0,
+            "temp_night_min": 15.5,
+            "temp_night_max": 19.5,
+            "vpd_min": 0.40,
+            "vpd_max": 0.75,
+            "moisture_min": 38.0,
+            "moisture_max": 62.0,
+            "ppfd_min": 100.0,
+            "ppfd_max": 190.0,
+            "dli_min": 5.5,
+            "dli_max": 10.0,
+            "ec_min": 150.0,
+            "ec_max": 500.0
+          },
+          "advancement": {
+            "min_days": 30,
+            "gdd_target": 650.0,
+            "dli_target": 280.0
+          }
+        },
+        {
+          "id": "weaning",
+          "name": "Weaning / Адаптация",
+          "notes": "Gradually raise VPD and lower substrate moisture as roots establish.",
+          "setpoints": {
+            "photoperiod_hours": 15.0,
+            "day_target_temp": 19.5,
+            "night_target_temp": 15.0,
+            "target_vpd": 0.85,
+            "circulation_day_speed": 55.0,
+            "circulation_night_speed": 35.0,
+            "exhaust_base_speed": 15.0,
+            "start_moisture": 32.0,
+            "target_moisture": 46.0
+          },
+          "optimal": {
+            "temp_day_min": 17.0,
+            "temp_day_max": 22.0,
+            "temp_night_min": 13.0,
+            "temp_night_max": 17.5,
+            "vpd_min": 0.65,
+            "vpd_max": 1.10,
+            "moisture_min": 30.0,
+            "moisture_max": 50.0,
+            "ppfd_min": 160.0,
+            "ppfd_max": 280.0,
+            "dli_min": 8.5,
+            "dli_max": 15.0,
+            "ec_min": 300.0,
+            "ec_max": 800.0
+          },
+          "advancement": {
+            "min_days": 14,
+            "gdd_target": 820.0,
+            "dli_target": 430.0
+          }
+        },
+        {
+          "id": "growing_on",
+          "name": "Growing On / Доращивание",
+          "notes": "Established rooted liners preparing for potting or outdoor shade frames.",
+          "setpoints": {
+            "photoperiod_hours": 14.0,
+            "day_target_temp": 18.0,
+            "night_target_temp": 13.5,
+            "target_vpd": 1.10,
+            "circulation_day_speed": 65.0,
+            "circulation_night_speed": 40.0,
+            "exhaust_base_speed": 25.0,
+            "start_moisture": 26.0,
+            "target_moisture": 40.0
+          },
+          "optimal": {
+            "temp_day_min": 15.0,
+            "temp_day_max": 21.0,
+            "temp_night_min": 10.5,
+            "temp_night_max": 16.5,
+            "vpd_min": 0.85,
+            "vpd_max": 1.35,
+            "moisture_min": 24.0,
+            "moisture_max": 44.0,
+            "ppfd_min": 220.0,
+            "ppfd_max": 380.0,
+            "dli_min": 11.0,
+            "dli_max": 19.0,
+            "ec_min": 400.0,
+            "ec_max": 950.0
+          },
+          "advancement": {
+            "min_days": 28,
+            "gdd_target": 1100.0,
+            "dli_target": 750.0
+          }
+        }
+      ]
+    }
+  ]
+}

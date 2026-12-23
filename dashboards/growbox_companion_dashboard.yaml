@@ -1,0 +1,331 @@
+title: "GrowBox Companion"
+views:
+  - title: "GrowBox Companion"
+    path: growbox-companion
+    icon: mdi:forest
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: "Plant & Phase Control"
+            heading_style: title
+            icon: mdi:forest
+
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.growbox_companion_phase_ready
+                state: "on"
+            card:
+              type: tile
+              entity: button.growbox_companion_advance_phase
+              name: "Next Phase Ready — Click to Advance"
+              icon: mdi:skip-next-circle
+              color: green
+
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.growbox_companion_climate_optimal
+                state: "off"
+            card:
+              type: tile
+              entity: sensor.growbox_companion_climate_status
+              name: "Climate Outside Optimal Band"
+              icon: mdi:alert-outline
+              color: amber
+
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.growbox_controller_fault_lockout
+                state: "on"
+            card:
+              type: tile
+              entity: sensor.growbox_controller_watering_status
+              name: "Controller Fault Lockout"
+              icon: mdi:water-pump-off
+              color: red
+
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.growbox_controller_humidifier_empty
+                state: "on"
+            card:
+              type: tile
+              entity: sensor.growbox_controller_humidifier_tanks
+              name: "Refill Humidifier Tank"
+              icon: mdi:water-alert
+              color: red
+
+          - type: tile
+            entity: select.growbox_companion_plant
+            name: "Plant"
+            icon: mdi:leaf
+            color: green
+            features:
+              - type: select-options
+
+          - type: tile
+            entity: select.growbox_companion_phase
+            name: "Phase"
+            icon: mdi:timeline-clock
+            color: teal
+            features:
+              - type: select-options
+
+          - type: tile
+            entity: date.growbox_companion_sow_date
+            name: "Sow / Start Date"
+            icon: mdi:calendar-start
+            color: blue
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: binary_sensor.growbox_companion_setpoints_synced
+            name: "Setpoints Synced"
+            icon: mdi:sync
+            color: cyan
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: button.growbox_companion_apply_phase_setpoints
+            name: "Apply Phase"
+            icon: mdi:upload
+            color: indigo
+            grid_options:
+              columns: 4
+
+          - type: tile
+            entity: button.growbox_companion_advance_phase
+            name: "Advance Phase"
+            icon: mdi:skip-next
+            color: green
+            grid_options:
+              columns: 4
+
+          - type: tile
+            entity: button.growbox_companion_reset_cycle
+            name: "Reset Cycle"
+            icon: mdi:restart
+            color: red
+            grid_options:
+              columns: 4
+
+          - type: tile
+            entity: sensor.growbox_companion_phase_progress
+            name: "Phase Progress"
+            icon: mdi:progress-check
+            color: green
+            grid_options:
+              columns: 4
+
+          - type: tile
+            entity: sensor.growbox_companion_phase_eta_days
+            name: "Phase ETA"
+            icon: mdi:calendar-clock
+            color: blue
+            grid_options:
+              columns: 4
+
+          - type: tile
+            entity: sensor.growbox_companion_ptr
+            name: "PTR"
+            icon: mdi:scale-balance
+            color: amber
+            grid_options:
+              columns: 4
+
+          - type: tile
+            entity: sensor.growbox_companion_cumulative_gdd
+            name: "Cumulative GDD"
+            icon: mdi:thermometer-plus
+            color: orange
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: sensor.growbox_companion_cumulative_dli
+            name: "Cumulative DLI"
+            icon: mdi:white-balance-sunny
+            color: amber
+            grid_options:
+              columns: 6
+
+          - type: markdown
+            title: "Live vs Optimal Ranges"
+            content: |
+              {%- set evals = state_attr('sensor.growbox_companion_climate_status', 'evaluations') or {} -%}
+              {%- set milestones = state_attr('sensor.growbox_companion_climate_status', 'milestones') or [] -%}
+              {%- set t_ev = evals.get('temperature', {}) -%}
+              {%- set v_ev = evals.get('vpd', {}) -%}
+              {%- set m_ev = evals.get('moisture', {}) -%}
+              {%- set p_ev = evals.get('ppfd', {}) -%}
+              {%- set e_ev = evals.get('ec', {}) -%}
+              **Plant:** `{{ states('select.growbox_companion_plant') }}` · **Phase:** `{{ states('select.growbox_companion_phase') }}` · **Status:** `{{ states('sensor.growbox_companion_climate_status') }}`
+
+              | Metric | Live | Optimal Range | Dev | Status |
+              | :--- | :--- | :--- | :--- | :--- |
+              | **Temp (°C)** | `{{ t_ev.get('live', '—') }}` | `{{ t_ev.get('min_val', '—') }}–{{ t_ev.get('max_val', '—') }}` | `{{ t_ev.get('deviation', '—') }}` | `{{ t_ev.get('status', 'unknown') }}` |
+              | **VPD (kPa)** | `{{ v_ev.get('live', '—') }}` | `{{ v_ev.get('min_val', '—') }}–{{ v_ev.get('max_val', '—') }}` | `{{ v_ev.get('deviation', '—') }}` | `{{ v_ev.get('status', 'unknown') }}` |
+              | **Moisture (%)** | `{{ m_ev.get('live', '—') }}` | `{{ m_ev.get('min_val', '—') }}–{{ m_ev.get('max_val', '—') }}` | `{{ m_ev.get('deviation', '—') }}` | `{{ m_ev.get('status', 'unknown') }}` |
+              | **PPFD (μmol/m²/s)** | `{{ p_ev.get('live', '—') }}` | `{{ p_ev.get('min_val', '—') }}–{{ p_ev.get('max_val', '—') }}` | `{{ p_ev.get('deviation', '—') }}` | `{{ p_ev.get('status', 'unknown') }}` |
+              | **EC (μS/cm)** | `{{ e_ev.get('live', '—') }}` | `{{ e_ev.get('min_val', '—') }}–{{ e_ev.get('max_val', '—') }}` | `{{ e_ev.get('deviation', '—') }}` | `{{ e_ev.get('status', 'unknown') }}` |
+
+              | Phase | Min Days | GDD Target | DLI Target | Progress |
+              | :--- | :--- | :--- | :--- | :--- |
+              {%- for ms in milestones %}
+              | {{ '**' if ms.get('active') else '' }}{{ ms.get('name') }}{{ '**' if ms.get('active') else '' }} | `{{ ms.get('min_days') }}` | `{{ ms.get('gdd_target') }}` | `{{ ms.get('dli_target') }}` | `{{ 'Reached' if ms.get('reached') else (ms.get('progress_pct') ~ '%') }}` |
+              {%- endfor %}
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: "24h Graphs vs Optimal Bands"
+            heading_style: title
+            icon: mdi:chart-line
+
+          - type: history-graph
+            title: "Temperature (°C)"
+            hours_to_show: 24
+            entities:
+              - entity: sensor.growbox_controller_soil_temperature
+                name: "Soil / Root Temp"
+              - entity: sensor.growbox_controller_air_temperature
+                name: "Air Temp"
+              - entity: sensor.growbox_companion_optimal_temp_min
+                name: "Optimal Min"
+              - entity: sensor.growbox_companion_optimal_temp_target
+                name: "Target"
+              - entity: sensor.growbox_companion_optimal_temp_max
+                name: "Optimal Max"
+
+          - type: history-graph
+            title: "VPD (kPa)"
+            hours_to_show: 24
+            entities:
+              - entity: sensor.growbox_controller_air_vpd
+                name: "Live VPD"
+              - entity: sensor.growbox_companion_optimal_vpd_min
+                name: "Optimal Min"
+              - entity: sensor.growbox_companion_optimal_vpd_target
+                name: "Target"
+              - entity: sensor.growbox_companion_optimal_vpd_max
+                name: "Optimal Max"
+
+          - type: history-graph
+            title: "Substrate Moisture (%)"
+            hours_to_show: 24
+            entities:
+              - entity: sensor.growbox_controller_soil_moisture
+                name: "Soil Moisture"
+              - entity: sensor.growbox_companion_optimal_moisture_min
+                name: "Optimal Min"
+              - entity: sensor.growbox_companion_optimal_moisture_max
+                name: "Optimal Max"
+
+          - type: history-graph
+            title: "Light / PPFD (μmol/m²/s)"
+            hours_to_show: 24
+            entities:
+              - entity: sensor.growbox_companion_ppfd
+                name: "Live PPFD"
+              - entity: sensor.growbox_companion_optimal_ppfd_min
+                name: "Optimal Min"
+              - entity: sensor.growbox_companion_optimal_ppfd_max
+                name: "Optimal Max"
+
+          - type: history-graph
+            title: "Nutrient EC (μS/cm)"
+            hours_to_show: 24
+            entities:
+              - entity: sensor.growbox_controller_conductivity
+                name: "Live EC"
+              - entity: sensor.growbox_companion_optimal_ec_min
+                name: "Optimal Min"
+              - entity: sensor.growbox_companion_optimal_ec_max
+                name: "Optimal Max"
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: "ESPHome Controller Status"
+            heading_style: title
+            icon: mdi:chip
+
+          - type: tile
+            entity: switch.growbox_controller_auto_photoperiod
+            name: "Auto Photoperiod"
+            icon: mdi:clock-check-outline
+            color: amber
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: switch.growbox_controller_auto_heating_ssr
+            name: "Auto Heating"
+            icon: mdi:radiator
+            color: deep-orange
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: switch.growbox_controller_auto_humidifier_vpd
+            name: "Auto Humidifier"
+            icon: mdi:water-sync
+            color: cyan
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: switch.growbox_controller_auto_fans
+            name: "Auto Fans"
+            icon: mdi:fan-auto
+            color: teal
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: switch.growbox_controller_auto_watering
+            name: "Auto Watering"
+            icon: mdi:water-check-outline
+            color: blue
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: sensor.growbox_controller_heat_mat_ssr_duty
+            name: "Heat Duty"
+            icon: mdi:heating-coil
+            color: deep-orange
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: sensor.growbox_controller_daily_pumped
+            name: "Daily Pumped"
+            icon: mdi:cup-water
+            color: blue
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: sensor.growbox_controller_watering_status
+            name: "Watering Status"
+            icon: mdi:state-machine
+            color: cyan
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: sensor.growbox_controller_humidifier_tanks
+            name: "Humidifier Tanks"
+            icon: mdi:water-percent
+            color: light-blue
+            grid_options:
+              columns: 6

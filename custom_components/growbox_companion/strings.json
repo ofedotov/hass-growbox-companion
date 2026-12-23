@@ -1,0 +1,227 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add GrowBox Companion",
+        "description": "Pair with an ESPHome growbox_controller device to auto-discover sensors and setpoints.",
+        "data": {
+          "name": "Instance Name",
+          "device_id": "ESPHome Controller Device (optional)",
+          "initial_plant": "Initial Plant",
+          "custom_catalog_dir": "Custom JSON Catalog Directory (optional)"
+        }
+      },
+      "entities": {
+        "title": "Review Entity Mappings",
+        "description": "Auto-discovered entities are pre-filled. Adjust any override below.",
+        "data": {
+          "lux_to_ppfd": "Lux to PPFD Factor",
+          "custom_catalog_dir": "Custom JSON Catalog Directory (optional)",
+          "soil_temp_entity": "Soil Temperature Sensor",
+          "air_temp_entity": "Air Temperature Sensor",
+          "air_humidity_entity": "Air Humidity Sensor",
+          "air_vpd_entity": "Air VPD Sensor",
+          "soil_moisture_entity": "Soil Moisture Sensor",
+          "illuminance_entity": "Illuminance Sensor (lx)",
+          "ec_entity": "Conductivity / EC Sensor",
+          "is_day_entity": "Is Day Binary Sensor",
+          "number_photoperiod_hours": "Photoperiod Hours Number",
+          "number_day_target_temp": "Day Target Temp Number",
+          "number_night_target_temp": "Night Target Temp Number",
+          "number_target_vpd": "Target VPD Number",
+          "number_circulation_day_speed": "Circulation Day Speed Number",
+          "number_circulation_night_speed": "Circulation Night Speed Number",
+          "number_exhaust_base_speed": "Exhaust Base Speed Number",
+          "number_start_moisture": "Start Moisture Number",
+          "number_target_moisture": "Target Moisture Number",
+          "fault_lockout_entity": "Fault Lockout Binary Sensor",
+          "watering_lockout_entity": "Watering Lockout Binary Sensor",
+          "humidifier_lockout_entity": "Humidifier Lockout Binary Sensor",
+          "humidifier_empty_entity": "Humidifier Empty Binary Sensor",
+          "overheat_active_entity": "Overheat Active Binary Sensor",
+          "watering_status_entity": "Watering Status Sensor",
+          "humidifier_tanks_entity": "Humidifier Tanks Sensor",
+          "heat_duty_entity": "Heat Duty Sensor",
+          "daily_pumped_entity": "Daily Pumped Sensor",
+          "auto_photoperiod_entity": "Auto Photoperiod Switch",
+          "auto_heating_entity": "Auto Heating Switch",
+          "auto_humidifier_entity": "Auto Humidifier Switch",
+          "auto_fans_entity": "Auto Fans Switch",
+          "auto_watering_entity": "Auto Watering Switch"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "GrowBox Companion Options",
+        "menu_options": {
+          "mappings": "Entity Mappings & Conversion",
+          "add_plant": "Add Custom Plant",
+          "edit_phase": "Edit Plant Phase",
+          "delete_plant": "Delete Custom Plant / Revert Override"
+        }
+      },
+      "mappings": {
+        "title": "Entity Mappings & Conversion",
+        "data": {
+          "lux_to_ppfd": "Lux to PPFD Factor",
+          "custom_catalog_dir": "Custom JSON Catalog Directory (optional)",
+          "soil_temp_entity": "Soil Temperature Sensor",
+          "air_temp_entity": "Air Temperature Sensor",
+          "air_humidity_entity": "Air Humidity Sensor",
+          "air_vpd_entity": "Air VPD Sensor",
+          "soil_moisture_entity": "Soil Moisture Sensor",
+          "illuminance_entity": "Illuminance Sensor (lx)",
+          "ec_entity": "Conductivity / EC Sensor",
+          "is_day_entity": "Is Day Binary Sensor",
+          "number_photoperiod_hours": "Photoperiod Hours Number",
+          "number_day_target_temp": "Day Target Temp Number",
+          "number_night_target_temp": "Night Target Temp Number",
+          "number_target_vpd": "Target VPD Number",
+          "number_circulation_day_speed": "Circulation Day Speed Number",
+          "number_circulation_night_speed": "Circulation Night Speed Number",
+          "number_exhaust_base_speed": "Exhaust Base Speed Number",
+          "number_start_moisture": "Start Moisture Number",
+          "number_target_moisture": "Target Moisture Number",
+          "fault_lockout_entity": "Fault Lockout Binary Sensor",
+          "watering_lockout_entity": "Watering Lockout Binary Sensor",
+          "humidifier_lockout_entity": "Humidifier Lockout Binary Sensor",
+          "humidifier_empty_entity": "Humidifier Empty Binary Sensor",
+          "overheat_active_entity": "Overheat Active Binary Sensor",
+          "watering_status_entity": "Watering Status Sensor",
+          "humidifier_tanks_entity": "Humidifier Tanks Sensor",
+          "heat_duty_entity": "Heat Duty Sensor",
+          "daily_pumped_entity": "Daily Pumped Sensor",
+          "auto_photoperiod_entity": "Auto Photoperiod Switch",
+          "auto_heating_entity": "Auto Heating Switch",
+          "auto_humidifier_entity": "Auto Humidifier Switch",
+          "auto_fans_entity": "Auto Fans Switch",
+          "auto_watering_entity": "Auto Watering Switch"
+        }
+      },
+      "add_plant": {
+        "title": "Add Custom Plant",
+        "data": {
+          "plant_id": "Plant ID (slug)",
+          "plant_name": "Plant Display Name",
+          "latin_name": "Latin Name",
+          "base_temp_c": "GDD Base Temp (°C)",
+          "upper_temp_c": "GDD Upper Temp (°C)",
+          "phase_id": "Initial Phase ID",
+          "phase_name": "Initial Phase Name",
+          "photoperiod_hours": "Photoperiod (h)",
+          "day_target_temp": "Day Target Temp (°C)",
+          "night_target_temp": "Night Target Temp (°C)",
+          "target_vpd": "Target VPD (kPa)",
+          "circulation_day_speed": "Circulation Day Speed (%)",
+          "circulation_night_speed": "Circulation Night Speed (%)",
+          "exhaust_base_speed": "Exhaust Base Speed (%)",
+          "start_moisture": "Start Moisture (%)",
+          "target_moisture": "Target Moisture (%)",
+          "ppfd_min": "Optimal PPFD Min",
+          "ppfd_max": "Optimal PPFD Max",
+          "dli_min": "Optimal DLI Min",
+          "dli_max": "Optimal DLI Max",
+          "ec_min": "Optimal EC Min",
+          "ec_max": "Optimal EC Max",
+          "min_days": "Min Phase Days",
+          "gdd_target": "GDD Target",
+          "dli_target": "DLI Target"
+        }
+      },
+      "edit_phase": {
+        "title": "Select Plant to Edit",
+        "data": {
+          "plant_id": "Plant"
+        }
+      },
+      "edit_phase_values": {
+        "title": "Edit Phase Setpoints & Optimal Bands",
+        "data": {
+          "phase_id": "Phase",
+          "photoperiod_hours": "Photoperiod (h)",
+          "day_target_temp": "Day Target Temp (°C)",
+          "night_target_temp": "Night Target Temp (°C)",
+          "target_vpd": "Target VPD (kPa)",
+          "circulation_day_speed": "Circulation Day Speed (%)",
+          "circulation_night_speed": "Circulation Night Speed (%)",
+          "exhaust_base_speed": "Exhaust Base Speed (%)",
+          "start_moisture": "Start Moisture (%)",
+          "target_moisture": "Target Moisture (%)",
+          "temp_day_min": "Optimal Day Temp Min (°C)",
+          "temp_day_max": "Optimal Day Temp Max (°C)",
+          "temp_night_min": "Optimal Night Temp Min (°C)",
+          "temp_night_max": "Optimal Night Temp Max (°C)",
+          "vpd_min": "Optimal VPD Min (kPa)",
+          "vpd_max": "Optimal VPD Max (kPa)",
+          "moisture_min": "Optimal Moisture Min (%)",
+          "moisture_max": "Optimal Moisture Max (%)",
+          "min_days": "Min Phase Days",
+          "gdd_target": "GDD Target",
+          "dli_target": "DLI Target"
+        }
+      },
+      "delete_plant": {
+        "title": "Delete Custom Plant / Revert Override",
+        "data": {
+          "plant_id": "Plant"
+        }
+      }
+    },
+    "error": {
+      "invalid_plant": "Invalid plant parameters or bounds out of range.",
+      "invalid_phase": "Invalid phase parameters or min > max."
+    },
+    "abort": {
+      "no_custom_plants": "No custom plants or overrides exist."
+    }
+  },
+  "entity": {
+    "select": {
+      "plant": { "name": "Plant" },
+      "phase": { "name": "Phase" }
+    },
+    "button": {
+      "apply_phase_setpoints": { "name": "Apply Phase Setpoints" },
+      "advance_phase": { "name": "Advance Phase" },
+      "reset_cycle": { "name": "Reset Cycle" }
+    },
+    "date": {
+      "sow_date": { "name": "Sow Date" }
+    },
+    "binary_sensor": {
+      "phase_ready": { "name": "Phase Ready" },
+      "climate_optimal": { "name": "Climate Optimal" },
+      "setpoints_synced": { "name": "Setpoints Synced" }
+    },
+    "sensor": {
+      "optimal_temp_min": { "name": "Optimal Temp Min" },
+      "optimal_temp_max": { "name": "Optimal Temp Max" },
+      "optimal_temp_target": { "name": "Optimal Temp Target" },
+      "optimal_vpd_min": { "name": "Optimal VPD Min" },
+      "optimal_vpd_max": { "name": "Optimal VPD Max" },
+      "optimal_vpd_target": { "name": "Optimal VPD Target" },
+      "optimal_moisture_min": { "name": "Optimal Moisture Min" },
+      "optimal_moisture_max": { "name": "Optimal Moisture Max" },
+      "optimal_ppfd_min": { "name": "Optimal PPFD Min" },
+      "optimal_ppfd_max": { "name": "Optimal PPFD Max" },
+      "optimal_ec_min": { "name": "Optimal EC Min" },
+      "optimal_ec_max": { "name": "Optimal EC Max" },
+      "air_vpd": { "name": "Air VPD" },
+      "dew_point": { "name": "Dew Point" },
+      "ppfd": { "name": "PPFD" },
+      "projected_dli": { "name": "Projected DLI" },
+      "root_air_delta_t": { "name": "Root-Air Delta T" },
+      "daily_gdd": { "name": "Daily GDD" },
+      "cumulative_gdd": { "name": "Cumulative GDD" },
+      "daily_dli": { "name": "Daily DLI" },
+      "cumulative_dli": { "name": "Cumulative DLI" },
+      "ptr": { "name": "PTR" },
+      "climate_status": { "name": "Climate Status" },
+      "phase_progress": { "name": "Phase Progress" },
+      "phase_eta_days": { "name": "Phase ETA Days" }
+    }
+  }
+}

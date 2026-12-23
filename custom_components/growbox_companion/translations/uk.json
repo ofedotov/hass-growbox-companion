@@ -1,0 +1,227 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Додати GrowBox Companion",
+        "description": "Прив'яжіть пристрій ESPHome growbox_controller для автопошуку датчиків та уставок.",
+        "data": {
+          "name": "Назва екземпляра",
+          "device_id": "Пристрій ESPHome (опціонально)",
+          "initial_plant": "Початкова культура",
+          "custom_catalog_dir": "Каталог JSON-профілів (опціонально)"
+        }
+      },
+      "entities": {
+        "title": "Перевірка прив'язки сутностей",
+        "description": "Знайдені сутності заповнено автоматично. За потреби скоригуйте вручну.",
+        "data": {
+          "lux_to_ppfd": "Коефіцієнт Lux -> PPFD",
+          "custom_catalog_dir": "Каталог JSON-профілів (опціонально)",
+          "soil_temp_entity": "Датчик температури субстрату",
+          "air_temp_entity": "Датчик температури повітря",
+          "air_humidity_entity": "Датчик вологості повітря",
+          "air_vpd_entity": "Датчик VPD повітря",
+          "soil_moisture_entity": "Датчик вологості субстрату",
+          "illuminance_entity": "Датчик освітленості (лк)",
+          "ec_entity": "Датчик EC / електропровідності",
+          "is_day_entity": "Бінарний датчик дня (Is Day)",
+          "number_photoperiod_hours": "Уставка фотоперіоду (год)",
+          "number_day_target_temp": "Уставка денної температури",
+          "number_night_target_temp": "Уставка нічної температури",
+          "number_target_vpd": "Уставка VPD",
+          "number_circulation_day_speed": "Швидкість обдуву вдень",
+          "number_circulation_night_speed": "Швидкість обдуву вночі",
+          "number_exhaust_base_speed": "Базова швидкість витяжки",
+          "number_start_moisture": "Вологість старту поливу",
+          "number_target_moisture": "Цільова вологість поливу",
+          "fault_lockout_entity": "Блокування поливу / збій",
+          "watering_lockout_entity": "Блокування поливу",
+          "humidifier_lockout_entity": "Блокування зволожувача",
+          "humidifier_empty_entity": "Порожній бак зволожувача",
+          "overheat_active_entity": "Активний перегрів",
+          "watering_status_entity": "Статус поливу",
+          "humidifier_tanks_entity": "Баки зволожувача",
+          "heat_duty_entity": "Потужність підігріву",
+          "daily_pumped_entity": "Полив за добу",
+          "auto_photoperiod_entity": "Авто фотоперіод",
+          "auto_heating_entity": "Авто підігрів",
+          "auto_humidifier_entity": "Авто зволожувач",
+          "auto_fans_entity": "Авто вентилятори",
+          "auto_watering_entity": "Авто полив"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Налаштування GrowBox Companion",
+        "menu_options": {
+          "mappings": "Прив'язка сутностей і коефіцієнти",
+          "add_plant": "Додати свою культуру",
+          "edit_phase": "Редагувати фазу",
+          "delete_plant": "Видалити культуру / скинути перевизначення"
+        }
+      },
+      "mappings": {
+        "title": "Прив'язка сутностей і коефіцієнти",
+        "data": {
+          "lux_to_ppfd": "Коефіцієнт Lux -> PPFD",
+          "custom_catalog_dir": "Каталог JSON-профілів (опціонально)",
+          "soil_temp_entity": "Датчик температури субстрату",
+          "air_temp_entity": "Датчик температури повітря",
+          "air_humidity_entity": "Датчик вологості повітря",
+          "air_vpd_entity": "Датчик VPD повітря",
+          "soil_moisture_entity": "Датчик вологості субстрату",
+          "illuminance_entity": "Датчик освітленості (лк)",
+          "ec_entity": "Датчик EC / електропровідності",
+          "is_day_entity": "Бінарний датчик дня (Is Day)",
+          "number_photoperiod_hours": "Уставка фотоперіоду (год)",
+          "number_day_target_temp": "Уставка денної температури",
+          "number_night_target_temp": "Уставка нічної температури",
+          "number_target_vpd": "Уставка VPD",
+          "number_circulation_day_speed": "Швидкість обдуву вдень",
+          "number_circulation_night_speed": "Швидкість обдуву вночі",
+          "number_exhaust_base_speed": "Базова швидкість витяжки",
+          "number_start_moisture": "Вологість старту поливу",
+          "number_target_moisture": "Цільова вологість поливу",
+          "fault_lockout_entity": "Блокування поливу / збій",
+          "watering_lockout_entity": "Блокування поливу",
+          "humidifier_lockout_entity": "Блокування зволожувача",
+          "humidifier_empty_entity": "Порожній бак зволожувача",
+          "overheat_active_entity": "Активний перегрів",
+          "watering_status_entity": "Статус поливу",
+          "humidifier_tanks_entity": "Баки зволожувача",
+          "heat_duty_entity": "Потужність підігріву",
+          "daily_pumped_entity": "Полив за добу",
+          "auto_photoperiod_entity": "Авто фотоперіод",
+          "auto_heating_entity": "Авто підігрів",
+          "auto_humidifier_entity": "Авто зволожувач",
+          "auto_fans_entity": "Авто вентилятори",
+          "auto_watering_entity": "Авто полив"
+        }
+      },
+      "add_plant": {
+        "title": "Додати свою культуру",
+        "data": {
+          "plant_id": "ID культури (slug)",
+          "plant_name": "Назва для відображення",
+          "latin_name": "Латинська назва",
+          "base_temp_c": "Базова темп. GDD (°C)",
+          "upper_temp_c": "Верхня темп. GDD (°C)",
+          "phase_id": "ID початкової фази",
+          "phase_name": "Назва початкової фази",
+          "photoperiod_hours": "Фотоперіод (год)",
+          "day_target_temp": "Денна темп. (°C)",
+          "night_target_temp": "Нічна темп. (°C)",
+          "target_vpd": "Цільовий VPD (kPa)",
+          "circulation_day_speed": "Обдув вдень (%)",
+          "circulation_night_speed": "Обдув вночі (%)",
+          "exhaust_base_speed": "Базова витяжка (%)",
+          "start_moisture": "Старт поливу (%)",
+          "target_moisture": "Ціль поливу (%)",
+          "ppfd_min": "Мін. PPFD",
+          "ppfd_max": "Макс. PPFD",
+          "dli_min": "Мін. DLI",
+          "dli_max": "Макс. DLI",
+          "ec_min": "Мін. EC",
+          "ec_max": "Макс. EC",
+          "min_days": "Мін. днів фази",
+          "gdd_target": "Ціль GDD",
+          "dli_target": "Ціль DLI"
+        }
+      },
+      "edit_phase": {
+        "title": "Вибір культури для редагування",
+        "data": {
+          "plant_id": "Культура"
+        }
+      },
+      "edit_phase_values": {
+        "title": "Уставки й оптимальні коридори фази",
+        "data": {
+          "phase_id": "Фаза",
+          "photoperiod_hours": "Фотоперіод (год)",
+          "day_target_temp": "Денна темп. (°C)",
+          "night_target_temp": "Нічна темп. (°C)",
+          "target_vpd": "Цільовий VPD (kPa)",
+          "circulation_day_speed": "Обдув вдень (%)",
+          "circulation_night_speed": "Обдув вночі (%)",
+          "exhaust_base_speed": "Базова витяжка (%)",
+          "start_moisture": "Старт поливу (%)",
+          "target_moisture": "Ціль поливу (%)",
+          "temp_day_min": "Опт. темп. дня мін (°C)",
+          "temp_day_max": "Опт. темп. дня макс (°C)",
+          "temp_night_min": "Опт. темп. ночі мін (°C)",
+          "temp_night_max": "Опт. темп. ночі макс (°C)",
+          "vpd_min": "Опт. VPD мін (kPa)",
+          "vpd_max": "Опт. VPD макс (kPa)",
+          "moisture_min": "Опт. вологість мін (%)",
+          "moisture_max": "Опт. вологість макс (%)",
+          "min_days": "Мін. днів фази",
+          "gdd_target": "Ціль GDD",
+          "dli_target": "Ціль DLI"
+        }
+      },
+      "delete_plant": {
+        "title": "Видалити культуру / скинути перевизначення",
+        "data": {
+          "plant_id": "Культура"
+        }
+      }
+    },
+    "error": {
+      "invalid_plant": "Некоректні параметри культури або вихід за межі.",
+      "invalid_phase": "Некоректні параметри фази або min > max."
+    },
+    "abort": {
+      "no_custom_plants": "Користувацькі культури та перевизначення відсутні."
+    }
+  },
+  "entity": {
+    "select": {
+      "plant": { "name": "Культура" },
+      "phase": { "name": "Фаза" }
+    },
+    "button": {
+      "apply_phase_setpoints": { "name": "Застосувати уставки фази" },
+      "advance_phase": { "name": "Наступна фаза" },
+      "reset_cycle": { "name": "Скинути цикл" }
+    },
+    "date": {
+      "sow_date": { "name": "Дата посіву" }
+    },
+    "binary_sensor": {
+      "phase_ready": { "name": "Готовність до наст. фази" },
+      "climate_optimal": { "name": "Клімат у нормі" },
+      "setpoints_synced": { "name": "Уставки синхронізовано" }
+    },
+    "sensor": {
+      "optimal_temp_min": { "name": "Опт. температура мін" },
+      "optimal_temp_max": { "name": "Опт. температура макс" },
+      "optimal_temp_target": { "name": "Опт. температура ціль" },
+      "optimal_vpd_min": { "name": "Опт. VPD мін" },
+      "optimal_vpd_max": { "name": "Опт. VPD макс" },
+      "optimal_vpd_target": { "name": "Опт. VPD ціль" },
+      "optimal_moisture_min": { "name": "Опт. вологість мін" },
+      "optimal_moisture_max": { "name": "Опт. вологість макс" },
+      "optimal_ppfd_min": { "name": "Опт. PPFD мін" },
+      "optimal_ppfd_max": { "name": "Опт. PPFD макс" },
+      "optimal_ec_min": { "name": "Опт. EC мін" },
+      "optimal_ec_max": { "name": "Опт. EC макс" },
+      "air_vpd": { "name": "VPD повітря" },
+      "dew_point": { "name": "Точка роси" },
+      "ppfd": { "name": "PPFD" },
+      "projected_dli": { "name": "Розрахунковий DLI" },
+      "root_air_delta_t": { "name": "Дельта T корінь-повітря" },
+      "daily_gdd": { "name": "Добовий GDD" },
+      "cumulative_gdd": { "name": "Накопичений GDD" },
+      "daily_dli": { "name": "Добовий DLI" },
+      "cumulative_dli": { "name": "Накопичений DLI" },
+      "ptr": { "name": "PTR" },
+      "climate_status": { "name": "Статус клімату" },
+      "phase_progress": { "name": "Прогрес фази" },
+      "phase_eta_days": { "name": "Залишилось днів фази" }
+    }
+  }
+}

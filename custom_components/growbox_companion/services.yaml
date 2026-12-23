@@ -1,0 +1,168 @@
+apply_phase_setpoints:
+  name: Apply Phase Setpoints
+  description: Push the active phase setpoints to mapped ESPHome number entities.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+
+advance_phase:
+  name: Advance Phase
+  description: Move to the next phase for the active plant and push setpoints to ESPHome.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+
+reset_cycle:
+  name: Reset Cycle
+  description: Reset GDD and DLI counters, set sow date, and return to the first phase.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+    sow_date:
+      name: Sow Date
+      description: Optional ISO date (YYYY-MM-DD). Defaults to today.
+      required: false
+      selector:
+        date:
+    push_setpoints:
+      name: Push Setpoints
+      required: false
+      default: false
+      selector:
+        boolean:
+
+set_sow_date:
+  name: Set Sow Date
+  description: Update the cycle start/sow date without resetting accumulated GDD/DLI.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+    sow_date:
+      name: Sow Date
+      required: true
+      selector:
+        date:
+
+upsert_plant:
+  name: Upsert Plant Profile
+  description: Create or override a plant profile in persistent storage.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+    plant:
+      name: Plant Profile Object
+      required: true
+      selector:
+        object:
+
+delete_plant:
+  name: Delete Plant Profile
+  description: Delete a custom plant profile or revert a customized built-in plant.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+    plant_id:
+      name: Plant ID
+      required: true
+      selector:
+        text:
+
+reload_catalog:
+  name: Reload Plant Catalog
+  description: Reload built-in JSON, custom directory JSON files, and stored user overrides.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+
+generate_dashboard:
+  name: Generate Lovelace Dashboard YAML
+  description: Generate a built-in-cards Lovelace dashboard view with optimal min/max graph bands.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+    title:
+      name: Dashboard Title
+      required: false
+      selector:
+        text:
+    hours_to_show:
+      name: Hours To Show
+      required: false
+      default: 24
+      selector:
+        number:
+          min: 1
+          max: 168
+          mode: box
