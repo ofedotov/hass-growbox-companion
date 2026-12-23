@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 import types
 from dataclasses import dataclass, field
@@ -150,12 +151,17 @@ class FakeDeviceRegistry:
 
 
 class FakeConfigEntries:
-    def __init__(self) -> None:
+    def __init__(self, hass: Any = None) -> None:
+        self._hass = hass
         self.forwarded: list[tuple[str, list[Any]]] = []
         self.reloaded: list[str] = []
+        self.entities: list[Any] = []
 
     async def async_forward_entry_setups(self, entry: Any, platforms: list[Any]) -> None:
         self.forwarded.append((entry.entry_id, list(platforms)))
+        for plat in platforms:
+            mod = importlib.import_module(f"growbox_companion.{str(plat)}")
+            await mod.async_setup_entry(self._hass, entry, lambda ents: self.entities.extend(ents))
 
     async def async_unload_platforms(self, entry: Any, platforms: list[Any]) -> bool:
         return True
@@ -184,7 +190,7 @@ class FakeHass:
         self.data: dict[str, Any] = {}
         self.states = FakeStates()
         self.services = FakeServices(self.states)
-        self.config_entries = FakeConfigEntries()
+        self.config_entries = FakeConfigEntries(self)
         self.entity_registry = FakeEntityRegistry()
         self.device_registry = FakeDeviceRegistry()
         self._stores: dict[str, Any] = {}
@@ -228,13 +234,16 @@ def install_mock_ha() -> None:
     class UnitOfTime(StrEnum):
         DAYS = "d"
 
+    class UnitOfConductivity(StrEnum):
+        MICROSIEMENS_PER_CM = "µS/cm"
+
     const.Platform = Platform
     const.STATE_ON = "on"
     const.STATE_OFF = "off"
     const.STATE_UNKNOWN = "unknown"
     const.STATE_UNAVAILABLE = "unavailable"
     const.PERCENTAGE = "%"
-    const.UNIT_CONDUCTIVITY = "μS/cm"
+    const.UnitOfConductivity = UnitOfConductivity
     const.UnitOfTemperature = UnitOfTemperature
     const.UnitOfTime = UnitOfTime
 

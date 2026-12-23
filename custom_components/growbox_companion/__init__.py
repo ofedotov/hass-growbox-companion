@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+import datetime as dt
 from typing import Any
 
 import voluptuous as vol
@@ -76,14 +76,14 @@ def _register_services(hass: HomeAssistant) -> None:
     async def _handle_reset(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call)
         sow_raw = call.data.get("sow_date")
-        sow_dt = date.fromisoformat(sow_raw) if isinstance(sow_raw, str) and sow_raw else sow_raw
+        sow_dt = dt.date.fromisoformat(sow_raw) if isinstance(sow_raw, str) and sow_raw else sow_raw
         push = bool(call.data.get("push_setpoints", False))
         await coord.async_reset_cycle(sow_date=sow_dt, push=push)
 
     async def _handle_set_sow_date(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call)
         sow_raw = call.data["sow_date"]
-        sow_dt = date.fromisoformat(sow_raw) if isinstance(sow_raw, str) else sow_raw
+        sow_dt = dt.date.fromisoformat(sow_raw) if isinstance(sow_raw, str) else sow_raw
         await coord.async_set_sow_date(sow_dt)
 
     async def _handle_upsert_plant(call: ServiceCall) -> None:
@@ -132,7 +132,7 @@ def _register_services(hass: HomeAssistant) -> None:
         schema=vol.Schema(
             {
                 **base_target,
-                vol.Optional("sow_date"): vol.Any(str, date),
+                vol.Optional("sow_date"): vol.Any(str, dt.date),
                 vol.Optional("push_setpoints", default=False): bool,
             }
         ),
@@ -141,7 +141,7 @@ def _register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_SET_SOW_DATE,
         _handle_set_sow_date,
-        schema=vol.Schema({**base_target, vol.Required("sow_date"): vol.Any(str, date)}),
+        schema=vol.Schema({**base_target, vol.Required("sow_date"): vol.Any(str, dt.date)}),
     )
     hass.services.async_register(
         DOMAIN,
