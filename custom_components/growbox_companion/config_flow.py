@@ -86,7 +86,8 @@ class GrowBoxCompanionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
-        catalog = PlantCatalog()
+        catalog = PlantCatalog(autoload=False)
+        await self.hass.async_add_executor_job(catalog.reload)
         plant_options = [
             selector.SelectOptionDict(value=p.id, label=p.name)
             for p in catalog.list_plants()

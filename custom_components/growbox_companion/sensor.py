@@ -15,10 +15,15 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
-    UNIT_CONDUCTIVITY,
     UnitOfTemperature,
     UnitOfTime,
 )
+try:
+    from homeassistant.const import UnitOfConductivity
+
+    _UNIT_EC = str(getattr(UnitOfConductivity.MICROSIEMENS_PER_CM, "value", UnitOfConductivity.MICROSIEMENS_PER_CM))
+except ImportError:
+    _UNIT_EC = "µS/cm"
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -33,7 +38,6 @@ _UNIT_DLI = "mol/m²"
 _UNIT_DLI_DAY = "mol/m²/d"
 _UNIT_GDD = "GDD"
 _UNIT_PTR = "mol/°C·d"
-_UNIT_EC = getattr(UNIT_CONDUCTIVITY, "value", "μS/cm") if not isinstance(UNIT_CONDUCTIVITY, str) else UNIT_CONDUCTIVITY
 
 
 @dataclass(frozen=True, kw_only=True)

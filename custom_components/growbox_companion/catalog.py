@@ -43,6 +43,7 @@ class PlantCatalog:
         builtin_path: Path | None = None,
         custom_dir: str | Path | None = None,
         user_plants: list[dict[str, Any]] | dict[str, dict[str, Any]] | None = None,
+        autoload: bool = True,
     ) -> None:
         self._builtin_path = builtin_path or BUILTIN_PLANTS_PATH
         self._custom_dir = Path(custom_dir) if custom_dir else None
@@ -53,7 +54,8 @@ class PlantCatalog:
 
         if user_plants is not None:
             self.load_user_plants(user_plants)
-        self.reload()
+        if autoload:
+            self.reload()
 
     def load_user_plants(self, raw: list[dict[str, Any]] | dict[str, dict[str, Any]]) -> None:
         parsed: dict[str, PlantProfile] = {}

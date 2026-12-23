@@ -95,7 +95,7 @@ class GrowBoxCompanionCoordinator:
         self._unsubs: list[Callable[[], None]] = []
         self._catalog_store: Store = Store(hass, STORE_VERSION, CATALOG_STORE_KEY)
         self._state_store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
-        self.catalog = PlantCatalog(custom_dir=self.get_config(CONF_CUSTOM_CATALOG_DIR))
+        self.catalog = PlantCatalog(custom_dir=self.get_config(CONF_CUSTOM_CATALOG_DIR), autoload=False)
         self.cycle_state: CycleState = CycleState(plant_id=DEFAULT_PLANT_ID, phase_id="germination")
         self.snapshot: PhysiologySnapshot | None = None
         self.drifted_setpoints: list[str] = []
@@ -161,6 +161,7 @@ class GrowBoxCompanionCoordinator:
                 _LOGGER.exception("Error notifying listener for %s", self.name)
 
     async def async_setup(self) -> None:
+        await self.hass.async_add_executor_job(self.catalog.reload)
         # Load shared user plant catalog overrides
         raw_catalog = await self._catalog_store.async_load()
         if isinstance(raw_catalog, list):
@@ -460,7 +461,9 @@ class GrowBoxCompanionCoordinator:
         return result
 
     async def async_reload_catalog(self) -> None:
-        self.catalog.set_custom_dir(self.get_config(CONF_CUSTOM_CATALOG_DIR))
+        await self.hass.async_add_executor_job(
+            self.catalog.set_custom_dir, self.get_config(CONF_CUSTOM_CATALOG_DIR)
+        )
         raw_catalog = await self._catalog_store.async_load()
         if isinstance(raw_catalog, list):
             self.catalog.load_user_plants(raw_catalog)

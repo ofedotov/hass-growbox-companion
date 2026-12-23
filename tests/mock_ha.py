@@ -190,6 +190,9 @@ class FakeHass:
         self._stores: dict[str, Any] = {}
         self.intervals: list[Callable[..., Any]] = []
 
+    async def async_add_executor_job(self, target: Callable[..., Any], *args: Any) -> Any:
+        return target(*args)
+
 
 def install_mock_ha() -> None:
     """Install minimal Home Assistant and voluptuous stub modules into sys.modules."""
