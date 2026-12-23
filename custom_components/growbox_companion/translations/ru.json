@@ -46,7 +46,8 @@
           "auto_photoperiod_entity": "Авто фотопериод",
           "auto_heating_entity": "Авто подогрев",
           "auto_humidifier_entity": "Авто увлажнитель",
-          "auto_fans_entity": "Авто вентиляторы",
+          "auto_circulation_entity": "Авто обдув / улитка",
+          "auto_exhaust_entity": "Авто вытяжка",
           "auto_watering_entity": "Авто полив"
         }
       }
@@ -97,7 +98,8 @@
           "auto_photoperiod_entity": "Авто фотопериод",
           "auto_heating_entity": "Авто подогрев",
           "auto_humidifier_entity": "Авто увлажнитель",
-          "auto_fans_entity": "Авто вентиляторы",
+          "auto_circulation_entity": "Авто обдув / улитка",
+          "auto_exhaust_entity": "Авто вытяжка",
           "auto_watering_entity": "Авто полив"
         }
       },

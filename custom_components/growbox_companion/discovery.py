@@ -12,7 +12,8 @@ from .const import (
     CONF_AIR_HUMIDITY_ENTITY,
     CONF_AIR_TEMP_ENTITY,
     CONF_AIR_VPD_ENTITY,
-    CONF_AUTO_FANS_ENTITY,
+    CONF_AUTO_CIRCULATION_ENTITY,
+    CONF_AUTO_EXHAUST_ENTITY,
     CONF_AUTO_HEATING_ENTITY,
     CONF_AUTO_HUMIDIFIER_ENTITY,
     CONF_AUTO_PHOTOPERIOD_ENTITY,
@@ -59,7 +60,8 @@ _SENSOR_RULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (CONF_AUTO_PHOTOPERIOD_ENTITY, "switch", ("auto_photoperiod",)),
     (CONF_AUTO_HEATING_ENTITY, "switch", ("auto_heating_ssr", "auto_heating")),
     (CONF_AUTO_HUMIDIFIER_ENTITY, "switch", ("auto_humidifier_vpd", "auto_humidifier")),
-    (CONF_AUTO_FANS_ENTITY, "switch", ("auto_fans",)),
+    (CONF_AUTO_CIRCULATION_ENTITY, "switch", ("auto_circulation", "auto_mist_blower", "auto_blower")),
+    (CONF_AUTO_EXHAUST_ENTITY, "switch", ("auto_exhaust", "auto_exhaust_fan")),
     (CONF_AUTO_WATERING_ENTITY, "switch", ("auto_watering",)),
 )
 

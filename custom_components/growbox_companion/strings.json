@@ -46,7 +46,8 @@
           "auto_photoperiod_entity": "Auto Photoperiod Switch",
           "auto_heating_entity": "Auto Heating Switch",
           "auto_humidifier_entity": "Auto Humidifier Switch",
-          "auto_fans_entity": "Auto Fans Switch",
+          "auto_circulation_entity": "Auto Circulation / Blower Switch",
+          "auto_exhaust_entity": "Auto Exhaust Switch",
           "auto_watering_entity": "Auto Watering Switch"
         }
       }
@@ -97,7 +98,8 @@
           "auto_photoperiod_entity": "Auto Photoperiod Switch",
           "auto_heating_entity": "Auto Heating Switch",
           "auto_humidifier_entity": "Auto Humidifier Switch",
-          "auto_fans_entity": "Auto Fans Switch",
+          "auto_circulation_entity": "Auto Circulation / Blower Switch",
+          "auto_exhaust_entity": "Auto Exhaust Switch",
           "auto_watering_entity": "Auto Watering Switch"
         }
       },

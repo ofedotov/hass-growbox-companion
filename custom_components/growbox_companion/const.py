@@ -82,7 +82,8 @@ CONF_DAILY_PUMPED_ENTITY = "daily_pumped_entity"
 CONF_AUTO_PHOTOPERIOD_ENTITY = "auto_photoperiod_entity"
 CONF_AUTO_HEATING_ENTITY = "auto_heating_entity"
 CONF_AUTO_HUMIDIFIER_ENTITY = "auto_humidifier_entity"
-CONF_AUTO_FANS_ENTITY = "auto_fans_entity"
+CONF_AUTO_CIRCULATION_ENTITY = "auto_circulation_entity"
+CONF_AUTO_EXHAUST_ENTITY = "auto_exhaust_entity"
 CONF_AUTO_WATERING_ENTITY = "auto_watering_entity"
 
 STATUS_ENTITY_KEYS: tuple[str, ...] = (
@@ -98,7 +99,8 @@ STATUS_ENTITY_KEYS: tuple[str, ...] = (
     CONF_AUTO_PHOTOPERIOD_ENTITY,
     CONF_AUTO_HEATING_ENTITY,
     CONF_AUTO_HUMIDIFIER_ENTITY,
-    CONF_AUTO_FANS_ENTITY,
+    CONF_AUTO_CIRCULATION_ENTITY,
+    CONF_AUTO_EXHAUST_ENTITY,
     CONF_AUTO_WATERING_ENTITY,
 )
 

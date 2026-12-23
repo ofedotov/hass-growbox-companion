@@ -283,9 +283,17 @@ views:
               columns: 6
 
           - type: tile
-            entity: switch.growbox_controller_auto_fans
-            name: "Auto Fans"
-            icon: mdi:fan-auto
+            entity: switch.growbox_controller_auto_circulation
+            name: "Auto Circulation"
+            icon: mdi:weather-windy
+            color: teal
+            grid_options:
+              columns: 6
+
+          - type: tile
+            entity: switch.growbox_controller_auto_exhaust
+            name: "Auto Exhaust"
+            icon: mdi:fan-chevron-up
             color: teal
             grid_options:
               columns: 6
