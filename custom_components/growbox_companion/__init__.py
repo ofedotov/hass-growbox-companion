@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 
 from .const import (
+    CARD_JS_FILENAME,
     DOMAIN,
     PLATFORMS,
     SERVICE_ADVANCE_PHASE,
@@ -24,9 +29,35 @@ from .const import (
     SERVICE_SET_CYCLE_STATE,
     SERVICE_SET_SOW_DATE,
     SERVICE_UPSERT_PLANT,
+    STATIC_URL_BASE,
+    VERSION,
 )
 from .coordinator import GrowBoxCompanionCoordinator
 from .models import PlantProfile
+
+_LOGGER = logging.getLogger(__name__)
+_FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+_FRONTEND_REG_KEY = f"{DOMAIN}_frontend_registered"
+
+
+async def _async_register_frontend(hass: HomeAssistant) -> None:
+    """Register bundled Lovelace schematic card JS and WebP assets once."""
+    if hass.data.get(_FRONTEND_REG_KEY):
+        return
+    if hasattr(hass, "http") and hass.http is not None:
+        try:
+            await hass.http.async_register_static_paths(
+                [StaticPathConfig(STATIC_URL_BASE, str(_FRONTEND_DIR), cache_headers=False)]
+            )
+        except Exception as err:  # pragma: no cover
+            _LOGGER.debug("Static path %s already registered or unavailable: %s", STATIC_URL_BASE, err)
+    add_extra_js_url(hass, f"{STATIC_URL_BASE}/{CARD_JS_FILENAME}?v={VERSION}")
+    hass.data[_FRONTEND_REG_KEY] = True
+
+
+async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
+    await _async_register_frontend(hass)
+    return True
 
 
 def _resolve_coordinator(hass: HomeAssistant, call: ServiceCall) -> GrowBoxCompanionCoordinator:
@@ -122,7 +153,12 @@ def _register_services(hass: HomeAssistant) -> None:
         coord = _resolve_coordinator(hass, call)
         title = call.data.get("title") or coord.name
         hours = int(call.data.get("hours_to_show", 24))
-        yaml_text = coord.build_dashboard_yaml(title=title, hours_to_show=hours)
+        include_schematic = bool(call.data.get("include_schematic", False))
+        yaml_text = coord.build_dashboard_yaml(
+            title=title,
+            hours_to_show=hours,
+            include_schematic=include_schematic,
+        )
         return {
             "entry_id": coord.entry.entry_id,
             "title": title,
@@ -202,6 +238,7 @@ def _register_services(hass: HomeAssistant) -> None:
                 **base_target,
                 vol.Optional("title"): str,
                 vol.Optional("hours_to_show", default=24): vol.Coerce(int),
+                vol.Optional("include_schematic", default=False): bool,
             }
         ),
         supports_response=SupportsResponse.ONLY,
@@ -209,6 +246,7 @@ def _register_services(hass: HomeAssistant) -> None:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    await _async_register_frontend(hass)
     coord = GrowBoxCompanionCoordinator(hass, entry)
     await coord.async_setup()
 

@@ -500,10 +500,16 @@ class GrowBoxCompanionCoordinator:
         self.refresh_state()
         self._notify_listeners()
 
-    def build_dashboard_yaml(self, title: str | None = None, hours_to_show: int = 24) -> str:
+    def build_dashboard_yaml(
+        self,
+        title: str | None = None,
+        hours_to_show: int = 24,
+        include_schematic: bool = False,
+    ) -> str:
         return generate_dashboard_yaml(
             title=title or self.name,
             entity_map=self.entity_map(),
             companion_prefix=self.companion_prefix,
             hours_to_show=hours_to_show,
+            include_schematic=include_schematic,
         )

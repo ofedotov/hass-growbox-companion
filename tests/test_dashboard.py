@@ -67,6 +67,26 @@ class TestDashboard(unittest.TestCase):
         self.assertIn("history-graph", text)
         self.assertIn("optimal_temp_min", text)
 
+    def test_generated_yaml_with_schematic_hero_section(self) -> None:
+        entity_map = {
+            "soil_moisture_entity": "sensor.gb_moisture",
+            "air_vpd_entity": "sensor.gb_vpd",
+            "heat_duty_entity": "sensor.gb_heat_duty",
+            "auto_heating_entity": "switch.gb_auto_heating",
+        }
+        yaml_text = generate_dashboard_yaml(
+            "Test Box",
+            entity_map,
+            "test_box",
+            hours_to_show=24,
+            include_schematic=True,
+        )
+        self.assertIn("column_span: 3", yaml_text)
+        self.assertIn("type: custom:growbox-schematic-card", yaml_text)
+        self.assertIn("columns: full", yaml_text)
+        self.assertIn("phase_entity: select.test_box_phase", yaml_text)
+        self.assertIn("heat_duty_entity: sensor.gb_heat_duty", yaml_text)
+
 
 if __name__ == "__main__":
     unittest.main()

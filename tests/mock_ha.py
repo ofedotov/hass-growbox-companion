@@ -185,9 +185,19 @@ class FakeConfigEntry:
         return lambda: None
 
 
+class FakeHttp:
+    def __init__(self) -> None:
+        self.static_paths: list[Any] = []
+
+    async def async_register_static_paths(self, configs: list[Any]) -> None:
+        self.static_paths.extend(configs)
+
+
 class FakeHass:
     def __init__(self) -> None:
         self.data: dict[str, Any] = {}
+        self.http = FakeHttp()
+        self.extra_js_urls: list[str] = []
         self.states = FakeStates()
         self.services = FakeServices(self.states)
         self.config_entries = FakeConfigEntries(self)
@@ -407,3 +417,16 @@ def install_mock_ha() -> None:
 
     comp_bin.BinarySensorEntityDescription = BinarySensorEntityDescription
     comp_bin.BinarySensorEntity = BinarySensorEntity
+
+    comp_http = _ensure_module("homeassistant.components.http")
+
+    @dataclass
+    class StaticPathConfig:
+        url_path: str
+        path: str
+        cache_headers: bool = True
+
+    comp_http.StaticPathConfig = StaticPathConfig
+
+    comp_fe = _ensure_module("homeassistant.components.frontend")
+    comp_fe.add_extra_js_url = lambda hass, url, es5=False: hass.extra_js_urls.append(url)

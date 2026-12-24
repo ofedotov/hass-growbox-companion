@@ -228,3 +228,10 @@ generate_dashboard:
           min: 1
           max: 168
           mode: box
+    include_schematic:
+      name: Include Schematic Card
+      description: Prepend a full-width (column_span 3) interactive 2.5D GrowBox schematic section.
+      required: false
+      default: false
+      selector:
+        boolean:

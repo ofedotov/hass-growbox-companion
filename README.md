@@ -14,7 +14,7 @@ HACS-ready Home Assistant custom integration pairing with the domain-agnostic ES
 - **Custom catalog layers:** Built-in `data/plants.json` -> optional custom JSON directory (`*.json`) -> UI Options Flow / service overrides persisted in Home Assistant `Store`.
 - **Safe setpoint synchronization:** Pushes setpoints to ESPHome `number.*` entities on plant/phase change, Advance Phase, or Apply Phase Setpoints. Does not overwrite manual ESPHome edits between switches; reports drift via `binary_sensor.*_setpoints_synced`.
 - **Optimal bands & derived physiology:** Exposes 12 optimal envelope sensors (`optimal_*_min`, `optimal_*_max`, `optimal_*_target`), 10 derived physiology sensors (`air_vpd`, `dew_point`, `ppfd`, `projected_dli`, `root_air_delta_t`, `daily_gdd`, `cumulative_gdd`, `daily_dli`, `cumulative_dli`, `ptr`), and 3 status/progress sensors (`climate_status`, `phase_progress`, `phase_eta_days`).
-- **Built-in cards only:** Dashboard generator emits Lovelace YAML using only `sections`, `heading`, `conditional`, `tile`, `markdown`, and `history-graph` (plotting live metrics against optimal min/max envelope lines).
+- **Built-in cards & bundled 2.5D schematic card:** Dashboard generator emits Lovelace YAML using `sections`, `heading`, `conditional`, `tile`, `markdown`, and `history-graph` (plus optional `include_schematic: true` for the bundled `custom:growbox-schematic-card` interactive 21:9 cutaway schematic with phase-driven dome lid and 4-state telemetry overlays).
 - **Localizations:** `strings.json`, `translations/en.json`, `translations/ru.json`, `translations/uk.json`.
 
 ## Installation

@@ -55,11 +55,49 @@ def _tile_card(
     return "\n".join(lines)
 
 
+def _schematic_section(entity_map: dict[str, str], companion_prefix: str) -> str:
+    p = companion_prefix.strip(".")
+    lines = [
+        "      - type: grid",
+        "        column_span: 3",
+        "        cards:",
+        "          - type: custom:growbox-schematic-card",
+        "            grid_options:",
+        "              columns: full",
+        f"            phase_entity: select.{p}_phase",
+        f"            climate_status_entity: sensor.{p}_climate_status",
+    ]
+    key_pairs = (
+        ("illuminance_entity", "illuminance_entity"),
+        ("air_vpd_entity", "air_vpd_entity"),
+        ("soil_moisture_entity", "soil_moisture_entity"),
+        ("heat_duty_entity", "heat_duty_entity"),
+        ("auto_photoperiod_entity", "lamp_auto_entity"),
+        ("auto_heating_entity", "heat_auto_entity"),
+        ("overheat_active_entity", "overheat_entity"),
+        ("auto_humidifier_entity", "humidifier_auto_entity"),
+        ("humidifier_tanks_entity", "humidifier_tanks_entity"),
+        ("humidifier_empty_entity", "humidifier_empty_entity"),
+        ("humidifier_lockout_entity", "humidifier_lockout_entity"),
+        ("auto_circulation_entity", "circulation_auto_entity"),
+        ("auto_exhaust_entity", "exhaust_auto_entity"),
+        ("auto_watering_entity", "pump_auto_entity"),
+        ("daily_pumped_entity", "daily_pumped_entity"),
+        ("watering_lockout_entity", "watering_lockout_entity"),
+        ("fault_lockout_entity", "fault_lockout_entity"),
+    )
+    for map_key, card_key in key_pairs:
+        if val := entity_map.get(map_key):
+            lines.append(f"            {card_key}: {val}")
+    return "\n".join(lines)
+
+
 def generate_dashboard_yaml(
     title: str,
     entity_map: dict[str, str],
     companion_prefix: str,
     hours_to_show: int = 24,
+    include_schematic: bool = False,
 ) -> str:
     """Generate a Lovelace YAML view using only built-in Home Assistant cards.
 
@@ -315,10 +353,15 @@ def generate_dashboard_yaml(
         if eid := entity_map.get(key):
             sec3_cards.append(_tile_card(eid, label, icon=icon, color=color, columns=6))
 
-    sections: list[str] = [
-        "      - type: grid\n        cards:\n" + "\n\n".join(_indent_lines(c, 10) for c in sec1_cards),
-        "      - type: grid\n        cards:\n" + "\n\n".join(_indent_lines(c, 10) for c in sec2_cards),
-    ]
+    sections: list[str] = []
+    if include_schematic:
+        sections.append(_schematic_section(entity_map, p))
+    sections.extend(
+        [
+            "      - type: grid\n        cards:\n" + "\n\n".join(_indent_lines(c, 10) for c in sec1_cards),
+            "      - type: grid\n        cards:\n" + "\n\n".join(_indent_lines(c, 10) for c in sec2_cards),
+        ]
+    )
     if sec3_cards:
         sec3_header = "\n".join(
             [
