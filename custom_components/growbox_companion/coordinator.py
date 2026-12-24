@@ -37,6 +37,8 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_PLANT_ID,
     DOMAIN,
+    INPUT_ENTITY_KEYS,
+    SENSOR_POOL_BOUNDS,
     SETPOINT_KEYS,
     SETPOINT_PUSH_EPS,
     SETPOINT_TOLERANCE_BY_KEY,
@@ -46,7 +48,7 @@ from .const import (
 )
 from .dashboard import generate_dashboard_yaml
 from .models import CycleState, Phenophase, PhysiologySnapshot, PlantProfile
-from .physiology import accumulate_interval, compute_ppfd, evaluate_physiology
+from .physiology import accumulate_interval, compute_ppfd, evaluate_physiology, resolve_sensor_pool
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,6 +72,25 @@ def _parse_bool_state(hass: HomeAssistant, entity_id: str | None) -> bool | None
     if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, "", None):
         return None
     return state.state == STATE_ON
+
+
+def normalize_entity_list(raw: Any) -> list[str]:
+    """Normalize a single entity_id string, comma-separated string, or sequence into a clean list."""
+    if raw is None:
+        return []
+    items: list[str] = []
+    if isinstance(raw, str):
+        parts = [p.strip() for p in raw.split(",")]
+        items.extend(p for p in parts if p)
+    elif isinstance(raw, (list, tuple, set)):
+        for elem in raw:
+            if isinstance(elem, str) and elem.strip():
+                items.append(elem.strip())
+    deduped: list[str] = []
+    for eid in items:
+        if eid not in deduped:
+            deduped.append(eid)
+    return deduped
 
 
 def _slugify_object_id(name: str) -> str:
@@ -98,6 +119,7 @@ class GrowBoxCompanionCoordinator:
         self.catalog = PlantCatalog(custom_dir=self.get_config(CONF_CUSTOM_CATALOG_DIR), autoload=False)
         self.cycle_state: CycleState = CycleState(plant_id=DEFAULT_PLANT_ID, phase_id="germination")
         self.snapshot: PhysiologySnapshot | None = None
+        self.pool_stats: dict[str, dict[str, Any]] = {}
         self.drifted_setpoints: list[str] = []
         self.setpoints_synced: bool = True
         self._last_tick_monotonic: float | None = None
@@ -116,11 +138,20 @@ class GrowBoxCompanionCoordinator:
             return self.entry.options[key]
         return self.entry.data.get(key, default)
 
-    def entity_map(self) -> dict[str, str]:
-        result: dict[str, str] = {}
+    def get_entity_list(self, key: str) -> list[str]:
+        return normalize_entity_list(self.get_config(key))
+
+    def entity_map(self) -> dict[str, Any]:
+        result: dict[str, Any] = {}
         for key in ALL_ENTITY_MAPPING_KEYS:
             val = self.get_config(key)
-            if isinstance(val, str) and val.strip():
+            if key in INPUT_ENTITY_KEYS:
+                eids = normalize_entity_list(val)
+                if len(eids) == 1:
+                    result[key] = eids[0]
+                elif len(eids) > 1:
+                    result[key] = eids
+            elif isinstance(val, str) and val.strip():
                 result[key] = val.strip()
         return result
 
@@ -186,20 +217,10 @@ class GrowBoxCompanionCoordinator:
         _ = self.active_phase
         self.cycle_state.ensure_dates(date.today())
 
-        # Subscribe to mapped input sensors and ESPHome setpoint numbers
+        # Subscribe to all mapped input sensor pools (any N entities per channel) and ESPHome setpoint numbers
         watched: list[str] = []
-        for key in (
-            CONF_SOIL_TEMP_ENTITY,
-            CONF_AIR_TEMP_ENTITY,
-            CONF_AIR_HUMIDITY_ENTITY,
-            CONF_AIR_VPD_ENTITY,
-            CONF_SOIL_MOISTURE_ENTITY,
-            CONF_ILLUMINANCE_ENTITY,
-            CONF_EC_ENTITY,
-            CONF_IS_DAY_ENTITY,
-        ):
-            if eid := self.get_config(key):
-                watched.append(eid)
+        for key in INPUT_ENTITY_KEYS:
+            watched.extend(self.get_entity_list(key))
         for key in SETPOINT_KEYS:
             if eid := self.get_config(CONF_SETPOINT_ENTITIES[key]):
                 watched.append(eid)
@@ -261,24 +282,38 @@ class GrowBoxCompanionCoordinator:
             today.isoformat(),
         )
 
+    def _resolve_pool_channel(self, conf_key: str) -> float | None:
+        eids = self.get_entity_list(conf_key)
+        lo, hi = SENSOR_POOL_BOUNDS[conf_key]
+        raw_vals = [_parse_float_state(self.hass, eid) for eid in eids]
+        eff_val, valid_count = resolve_sensor_pool(raw_vals, lo, hi)
+        self.pool_stats[conf_key] = {
+            "active_sensors": valid_count,
+            "configured_sensors": len(eids),
+            "sources": eids,
+        }
+        return eff_val
+
     def _read_inputs(self) -> dict[str, float | None]:
-        lux = _parse_float_state(self.hass, self.get_config(CONF_ILLUMINANCE_ENTITY))
+        lux = self._resolve_pool_channel(CONF_ILLUMINANCE_ENTITY)
         factor = float(self.get_config(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD) or DEFAULT_LUX_TO_PPFD)
         return {
-            "soil_temp": _parse_float_state(self.hass, self.get_config(CONF_SOIL_TEMP_ENTITY)),
-            "air_temp": _parse_float_state(self.hass, self.get_config(CONF_AIR_TEMP_ENTITY)),
-            "air_humidity": _parse_float_state(self.hass, self.get_config(CONF_AIR_HUMIDITY_ENTITY)),
-            "air_vpd": _parse_float_state(self.hass, self.get_config(CONF_AIR_VPD_ENTITY)),
-            "soil_moisture": _parse_float_state(self.hass, self.get_config(CONF_SOIL_MOISTURE_ENTITY)),
+            "soil_temp": self._resolve_pool_channel(CONF_SOIL_TEMP_ENTITY),
+            "air_temp": self._resolve_pool_channel(CONF_AIR_TEMP_ENTITY),
+            "air_humidity": self._resolve_pool_channel(CONF_AIR_HUMIDITY_ENTITY),
+            "air_vpd": self._resolve_pool_channel(CONF_AIR_VPD_ENTITY),
+            "soil_moisture": self._resolve_pool_channel(CONF_SOIL_MOISTURE_ENTITY),
             "illuminance": lux,
             "ppfd": compute_ppfd(lux, factor),
-            "ec": _parse_float_state(self.hass, self.get_config(CONF_EC_ENTITY)),
+            "ec": self._resolve_pool_channel(CONF_EC_ENTITY),
         }
 
     def _resolve_is_day(self) -> bool:
-        is_day_val = _parse_bool_state(self.hass, self.get_config(CONF_IS_DAY_ENTITY))
-        if is_day_val is not None:
-            return is_day_val
+        eids = self.get_entity_list(CONF_IS_DAY_ENTITY)
+        bool_vals = [b for b in (_parse_bool_state(self.hass, eid) for eid in eids) if b is not None]
+        if bool_vals:
+            on_count = sum(1 for b in bool_vals if b)
+            return (on_count * 2) >= len(bool_vals)
         # Fallback if ESPHome is_day entity is not mapped
         hour = datetime.now().hour
         photoperiod = self.active_phase.setpoints.photoperiod_hours

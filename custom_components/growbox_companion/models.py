@@ -386,5 +386,11 @@ class PhysiologySnapshot:
 
     climate_status: str  # "optimal" | "warning" | "stress" | "unknown"
     climate_optimal: bool
+    soil_moisture_pct: float | None = None
+    soil_temp_c: float | None = None
+    air_temp_c: float | None = None
+    air_humidity_pct: float | None = None
+    illuminance_lx: float | None = None
+    ec_us_cm: float | None = None
     evaluations: dict[str, MetricEvaluation] = field(default_factory=dict)
     milestones: list[dict[str, Any]] = field(default_factory=list)

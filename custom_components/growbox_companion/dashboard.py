@@ -55,7 +55,15 @@ def _tile_card(
     return "\n".join(lines)
 
 
-def _schematic_section(entity_map: dict[str, str], companion_prefix: str) -> str:
+def _as_entity_list(val: Any) -> list[str]:
+    if isinstance(val, str) and val.strip():
+        return [val.strip()]
+    if isinstance(val, (list, tuple)):
+        return [str(x).strip() for x in val if isinstance(x, str) and x.strip()]
+    return []
+
+
+def _schematic_section(entity_map: dict[str, Any], companion_prefix: str) -> str:
     p = companion_prefix.strip(".")
     lines = [
         "      - type: grid",
@@ -67,6 +75,11 @@ def _schematic_section(entity_map: dict[str, str], companion_prefix: str) -> str
         f"            phase_entity: select.{p}_phase",
         f"            climate_status_entity: sensor.{p}_climate_status",
     ]
+    pool_fallbacks = {
+        "illuminance_entity": f"sensor.{p}_illuminance",
+        "air_vpd_entity": f"sensor.{p}_air_vpd",
+        "soil_moisture_entity": f"sensor.{p}_soil_moisture",
+    }
     key_pairs = (
         ("illuminance_entity", "illuminance_entity"),
         ("air_vpd_entity", "air_vpd_entity"),
@@ -87,7 +100,13 @@ def _schematic_section(entity_map: dict[str, str], companion_prefix: str) -> str
         ("fault_lockout_entity", "fault_lockout_entity"),
     )
     for map_key, card_key in key_pairs:
-        if val := entity_map.get(map_key):
+        val = entity_map.get(map_key)
+        if isinstance(val, list):
+            if len(val) > 1 and map_key in pool_fallbacks:
+                lines.append(f"            {card_key}: {pool_fallbacks[map_key]}")
+            elif val:
+                lines.append(f"            {card_key}: {val[0]}")
+        elif isinstance(val, str) and val:
             lines.append(f"            {card_key}: {val}")
     return "\n".join(lines)
 
@@ -288,10 +307,12 @@ def generate_dashboard_yaml(
     ]
 
     temp_entities: list[tuple[str, str]] = []
-    if st := entity_map.get("soil_temp_entity"):
-        temp_entities.append((st, "Soil / Root Temp"))
-    if at := entity_map.get("air_temp_entity"):
-        temp_entities.append((at, "Air Temp"))
+    for idx, st in enumerate(_as_entity_list(entity_map.get("soil_temp_entity")), 1):
+        lbl = "Soil / Root Temp" if idx == 1 else f"Soil / Root Temp #{idx}"
+        temp_entities.append((st, lbl))
+    for idx, at in enumerate(_as_entity_list(entity_map.get("air_temp_entity")), 1):
+        lbl = "Air Temp" if idx == 1 else f"Air Temp #{idx}"
+        temp_entities.append((at, lbl))
     temp_entities.extend(
         [
             (s_opt_temp_min, "Optimal Min"),
@@ -301,8 +322,10 @@ def generate_dashboard_yaml(
     )
     sec2_cards.append(_history_graph_card("Temperature (°C)", temp_entities, hours_to_show))
 
+    vpd_list = _as_entity_list(entity_map.get("air_vpd_entity"))
+    vpd_lead = vpd_list[0] if len(vpd_list) == 1 else s_vpd
     vpd_entities: list[tuple[str, str]] = [
-        (entity_map.get("air_vpd_entity", s_vpd), "Live VPD"),
+        (vpd_lead, "Live VPD"),
         (s_opt_vpd_min, "Optimal Min"),
         (s_opt_vpd_tgt, "Target"),
         (s_opt_vpd_max, "Optimal Max"),
@@ -310,8 +333,13 @@ def generate_dashboard_yaml(
     sec2_cards.append(_history_graph_card("VPD (kPa)", vpd_entities, hours_to_show))
 
     moist_entities: list[tuple[str, str]] = []
-    if sm := entity_map.get("soil_moisture_entity"):
-        moist_entities.append((sm, "Soil Moisture"))
+    sm_list = _as_entity_list(entity_map.get("soil_moisture_entity"))
+    if len(sm_list) > 1:
+        moist_entities.append((f"sensor.{p}_soil_moisture", "Soil Moisture (Median)"))
+        for idx, sm in enumerate(sm_list, 1):
+            moist_entities.append((sm, f"Probe #{idx}"))
+    elif len(sm_list) == 1:
+        moist_entities.append((sm_list[0], "Soil Moisture"))
     moist_entities.extend(
         [
             (s_opt_moist_min, "Optimal Min"),
@@ -327,12 +355,21 @@ def generate_dashboard_yaml(
     ]
     sec2_cards.append(_history_graph_card("Light / PPFD (μmol/m²/s)", ppfd_entities, hours_to_show))
 
-    if ec_eid := entity_map.get("ec_entity"):
-        ec_entities = [
-            (ec_eid, "Live EC"),
-            (s_opt_ec_min, "Optimal Min"),
-            (s_opt_ec_max, "Optimal Max"),
-        ]
+    ec_list = _as_entity_list(entity_map.get("ec_entity"))
+    if ec_list:
+        ec_entities: list[tuple[str, str]] = []
+        if len(ec_list) > 1:
+            ec_entities.append((f"sensor.{p}_soil_ec", "Live EC (Median)"))
+            for idx, ec_eid in enumerate(ec_list, 1):
+                ec_entities.append((ec_eid, f"Probe #{idx} EC"))
+        else:
+            ec_entities.append((ec_list[0], "Live EC"))
+        ec_entities.extend(
+            [
+                (s_opt_ec_min, "Optimal Min"),
+                (s_opt_ec_max, "Optimal Max"),
+            ]
+        )
         sec2_cards.append(_history_graph_card("Nutrient EC (μS/cm)", ec_entities, hours_to_show))
 
     # Section 3 cards: Optional ESPHome Controller Status & Auto Loops

@@ -379,6 +379,8 @@ def install_mock_ha() -> None:
 
     class SensorDeviceClass(StrEnum):
         TEMPERATURE = "temperature"
+        MOISTURE = "moisture"
+        ILLUMINANCE = "illuminance"
 
     class SensorStateClass(StrEnum):
         MEASUREMENT = "measurement"

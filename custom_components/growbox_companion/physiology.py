@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from datetime import date
 from typing import Any
 
@@ -22,6 +23,35 @@ _WARN_MARGINS: dict[str, float] = {
     "ppfd": 40.0,
     "ec": 200.0,
 }
+
+
+def resolve_sensor_pool(
+    values: Iterable[float | None],
+    min_valid: float = -math.inf,
+    max_valid: float = math.inf,
+) -> tuple[float | None, int]:
+    """Universal multi-sensor selector matching ESP32 SensorPool::resolve.
+
+    Filters out None, NaN, and out-of-bounds readings (e.g. <5% probe-in-air),
+    then returns the statistical median (middle value for odd N, mean of middle
+    pair for even N, direct value for N=1) and valid sensor count.
+    """
+    valid: list[float] = []
+    for raw in values:
+        if raw is None:
+            continue
+        fval = float(raw)
+        if math.isnan(fval) or fval < min_valid or fval > max_valid:
+            continue
+        valid.append(fval)
+    if not valid:
+        return (None, 0)
+    valid.sort()
+    n = len(valid)
+    mid = n // 2
+    if n % 2 == 1:
+        return (valid[mid], n)
+    return (0.5 * (valid[mid - 1] + valid[mid]), n)
 
 
 def compute_vpd_kpa(temp_c: float | None, rh_pct: float | None) -> float | None:
@@ -306,6 +336,14 @@ def evaluate_physiology(
         dli_max=opt.dli_max,
         ec_min=opt.ec_min,
         ec_max=opt.ec_max,
+        soil_moisture_pct=round(float(moisture), 1) if moisture is not None and not math.isnan(moisture) else None,
+        soil_temp_c=round(float(soil_temp), 1) if soil_temp is not None and not math.isnan(soil_temp) else None,
+        air_temp_c=round(float(air_temp), 1) if air_temp is not None and not math.isnan(air_temp) else None,
+        air_humidity_pct=round(float(air_rh), 1) if air_rh is not None and not math.isnan(air_rh) else None,
+        illuminance_lx=round(float(readings["illuminance"]), 0)
+        if readings.get("illuminance") is not None and not math.isnan(float(readings["illuminance"]))
+        else None,
+        ec_us_cm=round(float(ec), 0) if ec is not None and not math.isnan(ec) else None,
         air_vpd_kpa=vpd_kpa,
         dew_point_c=dew_point,
         ppfd=round(ppfd, 1) if ppfd is not None and not math.isnan(ppfd) else None,

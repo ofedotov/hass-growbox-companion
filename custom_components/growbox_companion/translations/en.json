@@ -221,6 +221,9 @@
       "daily_dli": { "name": "Daily DLI" },
       "cumulative_dli": { "name": "Cumulative DLI" },
       "ptr": { "name": "PTR" },
+      "soil_moisture": { "name": "Soil Moisture" },
+      "soil_ec": { "name": "Soil Conductivity" },
+      "illuminance": { "name": "Canopy Illuminance" },
       "climate_status": { "name": "Climate Status" },
       "phase_progress": { "name": "Phase Progress" },
       "phase_eta_days": { "name": "Phase ETA Days" }

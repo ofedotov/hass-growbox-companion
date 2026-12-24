@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "growbox_companion"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 STATIC_URL_BASE = f"/{DOMAIN}/static"
 CARD_JS_FILENAME = "growbox-schematic-card.js"
 
@@ -134,6 +134,17 @@ SERVICE_UPSERT_PLANT = "upsert_plant"
 SERVICE_DELETE_PLANT = "delete_plant"
 SERVICE_RELOAD_CATALOG = "reload_catalog"
 SERVICE_GENERATE_DASHBOARD = "generate_dashboard"
+
+# Physical validity bounds for universal multi-sensor median pools (matching esphome-growbox-controller)
+SENSOR_POOL_BOUNDS: dict[str, tuple[float, float]] = {
+    CONF_SOIL_TEMP_ENTITY: (-55.0, 100.0),
+    CONF_AIR_TEMP_ENTITY: (-55.0, 100.0),
+    CONF_AIR_HUMIDITY_ENTITY: (0.0, 100.0),
+    CONF_AIR_VPD_ENTITY: (0.0, 10.0),
+    CONF_SOIL_MOISTURE_ENTITY: (5.0, 100.0),
+    CONF_ILLUMINANCE_ENTITY: (0.0, 1000000.0),
+    CONF_EC_ENTITY: (1.0, 50000.0),
+}
 
 # ESPHome physical bounds (matching esphome-growbox-controller)
 BOUNDS_PHOTOPERIOD = (0.0, 24.0)

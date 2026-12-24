@@ -28,7 +28,12 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import (
+    CONF_EC_ENTITY,
+    CONF_ILLUMINANCE_ENTITY,
+    CONF_SOIL_MOISTURE_ENTITY,
+    DOMAIN,
+)
 from .coordinator import GrowBoxCompanionCoordinator
 from .models import PhysiologySnapshot
 
@@ -264,6 +269,39 @@ SENSOR_DESCRIPTIONS: tuple[CompanionSensorDescription, ...] = (
         suggested_display_precision=2,
         icon="mdi:scale-balance",
         value_fn=lambda s: s.ptr,
+    ),
+    # Resolved multi-sensor pool sensors (3)
+    CompanionSensorDescription(
+        key="soil_moisture",
+        translation_key="soil_moisture",
+        device_class=getattr(SensorDeviceClass, "MOISTURE", None),
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=1,
+        icon="mdi:water-percent",
+        value_fn=lambda s: s.soil_moisture_pct,
+        attrs_fn=lambda c, s: dict(c.pool_stats.get(CONF_SOIL_MOISTURE_ENTITY, {})),
+    ),
+    CompanionSensorDescription(
+        key="soil_ec",
+        translation_key="soil_ec",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=_UNIT_EC,
+        suggested_display_precision=0,
+        icon="mdi:flash-triangle-outline",
+        value_fn=lambda s: s.ec_us_cm,
+        attrs_fn=lambda c, s: dict(c.pool_stats.get(CONF_EC_ENTITY, {})),
+    ),
+    CompanionSensorDescription(
+        key="illuminance",
+        translation_key="illuminance",
+        device_class=getattr(SensorDeviceClass, "ILLUMINANCE", None),
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement="lx",
+        suggested_display_precision=0,
+        icon="mdi:brightness-5",
+        value_fn=lambda s: s.illuminance_lx,
+        attrs_fn=lambda c, s: dict(c.pool_stats.get(CONF_ILLUMINANCE_ENTITY, {})),
     ),
     # Status & progress sensors (3)
     CompanionSensorDescription(

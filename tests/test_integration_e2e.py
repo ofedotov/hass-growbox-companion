@@ -203,7 +203,40 @@ class TestIntegrationE2E(unittest.TestCase):
             self.assertAlmostEqual(coord.cycle_state.cumulative_gdd, 426.7)
             self.assertAlmostEqual(coord.cycle_state.cumulative_dli, 170.71)
             self.assertEqual(coord.cycle_state.phase_started_date, "2026-12-03")
-            self.assertEqual(len(hass.config_entries.entities), 34)
+            self.assertEqual(len(hass.config_entries.entities), 37)
+
+            # Universal multi-sensor pools (any N entities on any input channel, identical median selector)
+            hass.states.set("sensor.probe_m1", "48.0")
+            hass.states.set("sensor.probe_m2", "53.0")
+            hass.states.set("sensor.probe_m3", "2.0")  # <5% probe-in-air rejected -> mean(48, 53) = 50.5
+            hass.states.set("sensor.probe_ec1", "264.0")
+            hass.states.set("sensor.probe_ec2", "239.0")
+            hass.states.set("sensor.probe_ec3", "65.0")  # median(65, 239, 264) = 239.0
+            hass.states.set("sensor.probe_lux1", "6245.0")
+            hass.states.set("sensor.probe_lux2", "9291.0")
+            hass.states.set("sensor.probe_lux3", "800.0")  # leaf-shaded probe rejected -> median = 6245.0
+            entry.options["soil_moisture_entity"] = [
+                "sensor.probe_m1",
+                "sensor.probe_m2",
+                "sensor.probe_m3",
+            ]
+            entry.options["ec_entity"] = [
+                "sensor.probe_ec1",
+                "sensor.probe_ec2",
+                "sensor.probe_ec3",
+            ]
+            entry.options["illuminance_entity"] = [
+                "sensor.probe_lux1",
+                "sensor.probe_lux2",
+                "sensor.probe_lux3",
+            ]
+            snap_multi = coord.refresh_state()
+            self.assertAlmostEqual(snap_multi.soil_moisture_pct, 50.5)
+            self.assertAlmostEqual(snap_multi.ec_us_cm, 239.0)
+            self.assertAlmostEqual(snap_multi.illuminance_lx, 6245.0)
+            self.assertEqual(coord.pool_stats["soil_moisture_entity"]["active_sensors"], 2)
+            self.assertEqual(coord.pool_stats["soil_moisture_entity"]["configured_sensors"], 3)
+            self.assertEqual(coord.pool_stats["ec_entity"]["active_sensors"], 3)
 
             # generate_dashboard service response
             dash_resp = await hass.services.async_call(

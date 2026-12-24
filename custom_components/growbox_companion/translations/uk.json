@@ -221,6 +221,9 @@
       "daily_dli": { "name": "Добовий DLI" },
       "cumulative_dli": { "name": "Накопичений DLI" },
       "ptr": { "name": "PTR" },
+      "soil_moisture": { "name": "Вологість субстрату" },
+      "soil_ec": { "name": "Електропровідність субстрату" },
+      "illuminance": { "name": "Освітленість крони" },
       "climate_status": { "name": "Статус клімату" },
       "phase_progress": { "name": "Прогрес фази" },
       "phase_eta_days": { "name": "Залишилось днів фази" }

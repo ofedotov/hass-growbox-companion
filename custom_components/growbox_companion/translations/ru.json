@@ -221,6 +221,9 @@
       "daily_dli": { "name": "Суточный DLI" },
       "cumulative_dli": { "name": "Накопленный DLI" },
       "ptr": { "name": "PTR" },
+      "soil_moisture": { "name": "Влажность субстрата" },
+      "soil_ec": { "name": "Электропроводность субстрата" },
+      "illuminance": { "name": "Освещённость кроны" },
       "climate_status": { "name": "Статус климата" },
       "phase_progress": { "name": "Прогресс фазы" },
       "phase_eta_days": { "name": "Осталось дней фазы" }

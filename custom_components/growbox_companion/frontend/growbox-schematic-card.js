@@ -1,12 +1,12 @@
 /**
  * GrowBox Schematic Card (custom:growbox-schematic-card)
- * Bundled with hass-growbox-companion v1.1.0
+ * Bundled with hass-growbox-companion v1.2.0
  *
  * Interactive 21:9 2.5D isometric cutaway schematic with automatic dome-lid
  * switching by phenological phase and 4-state color-coded telemetry badges.
  */
 
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.2.0";
 const STATIC_BASE = "/growbox_companion/static";
 
 const DEFAULT_CONFIG = {
@@ -150,6 +150,30 @@ function readNum(st) {
   return Number.isFinite(n) ? n : null;
 }
 
+function asEntityList(entityOrList) {
+  if (!entityOrList) return [];
+  if (Array.isArray(entityOrList)) return entityOrList.filter(Boolean);
+  if (typeof entityOrList === "string") {
+    return entityOrList.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+function readPoolMedian(states, entityOrList, minValid = -Infinity, maxValid = Infinity) {
+  const eids = asEntityList(entityOrList);
+  const valid = [];
+  for (const eid of eids) {
+    const n = readNum(states[eid]);
+    if (n !== null && n >= minValid && n <= maxValid) {
+      valid.push(n);
+    }
+  }
+  if (valid.length === 0) return null;
+  valid.sort((a, b) => a - b);
+  const mid = Math.floor(valid.length / 2);
+  return valid.length % 2 === 1 ? valid[mid] : 0.5 * (valid[mid - 1] + valid[mid]);
+}
+
 class GrowboxSchematicCard extends HTMLElement {
   constructor() {
     super();
@@ -195,14 +219,14 @@ class GrowboxSchematicCard extends HTMLElement {
 
   _watchedEntityIds() {
     const c = this._config;
-    return [
+    const raw = [
       c.phase_entity,
       c.climate_status_entity,
       c.lamp_switch_entity,
       c.lamp_auto_entity,
-      c.illuminance_entity,
-      c.air_vpd_entity,
-      c.soil_moisture_entity,
+      ...asEntityList(c.illuminance_entity),
+      ...asEntityList(c.air_vpd_entity),
+      ...asEntityList(c.soil_moisture_entity),
       c.heat_duty_entity,
       c.heat_switch_entity,
       c.heat_auto_entity,
@@ -222,7 +246,8 @@ class GrowboxSchematicCard extends HTMLElement {
       c.daily_pumped_entity,
       c.watering_lockout_entity,
       c.fault_lockout_entity,
-    ].filter(Boolean);
+    ];
+    return raw.filter(Boolean);
   }
 
   _computeSignature(hass) {
@@ -720,10 +745,10 @@ class GrowboxSchematicCard extends HTMLElement {
     if (!this._hass) return;
     const c = this._config;
     const map = {
-      lamp: c.lamp_switch_entity || c.illuminance_entity,
-      air: c.air_vpd_entity,
+      lamp: c.lamp_switch_entity || asEntityList(c.illuminance_entity)[0],
+      air: asEntityList(c.air_vpd_entity)[0],
       pump: c.pump_switch_entity || c.daily_pumped_entity,
-      cassette: c.soil_moisture_entity,
+      cassette: asEntityList(c.soil_moisture_entity)[0],
       heat_mat: c.heat_duty_entity || c.heat_auto_entity || c.heat_switch_entity,
       exhaust: c.exhaust_fan_entity,
       circulation: c.circulation_fan_entity,
@@ -836,7 +861,7 @@ class GrowboxSchematicCard extends HTMLElement {
     {
       const sw = st[c.lamp_switch_entity];
       const auto = st[c.lamp_auto_entity];
-      const lux = readNum(st[c.illuminance_entity]);
+      const lux = readPoolMedian(st, c.illuminance_entity, 0, 1000000);
       const isOn = sw?.state === "on";
       const isAuto = auto?.state === "on";
       const mode = isOn ? "active" : isAuto ? "auto" : "off";
@@ -846,7 +871,7 @@ class GrowboxSchematicCard extends HTMLElement {
 
     // 3. Air VPD (DHT21)
     {
-      const vpd = readNum(st[c.air_vpd_entity]);
+      const vpd = readPoolMedian(st, c.air_vpd_entity, 0, 10);
       const vStatus = evals?.vpd?.status;
       let mode = "off";
       if (vpd !== null) {
@@ -874,9 +899,9 @@ class GrowboxSchematicCard extends HTMLElement {
       );
     }
 
-    // 5. Seedling Cassette (BAB8)
+    // 5. Seedling Cassette (Multi-Probe Median)
     {
-      const moist = readNum(st[c.soil_moisture_entity]);
+      const moist = readPoolMedian(st, c.soil_moisture_entity, 5, 100);
       const mStatus = evals?.moisture?.status;
       let mode = "off";
       if (moist !== null) {

@@ -26,6 +26,7 @@ from .const import (
     INPUT_ENTITY_KEYS,
     STATUS_ENTITY_KEYS,
 )
+from .coordinator import normalize_entity_list
 from .discovery import discover_esphome_entities
 from .models import (
     AdvancementCriteria,
@@ -39,8 +40,11 @@ from .models import (
 def _entity_selector_for_key(key: str) -> selector.EntitySelector:
     if key in CONF_SETPOINT_ENTITIES.values():
         return selector.EntitySelector(selector.EntitySelectorConfig(domain="number"))
+    if key == "is_day_entity":
+        return selector.EntitySelector(selector.EntitySelectorConfig(domain="binary_sensor", multiple=True))
+    if key in INPUT_ENTITY_KEYS:
+        return selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", multiple=True))
     if key in (
-        "is_day_entity",
         "fault_lockout_entity",
         "watering_lockout_entity",
         "humidifier_lockout_entity",
@@ -68,7 +72,13 @@ def _build_mappings_schema(defaults: dict[str, Any]) -> vol.Schema:
     }
     for key in INPUT_ENTITY_KEYS + tuple(CONF_SETPOINT_ENTITIES.values()) + STATUS_ENTITY_KEYS:
         val = defaults.get(key)
-        if val:
+        if key in INPUT_ENTITY_KEYS:
+            eids = normalize_entity_list(val)
+            if eids:
+                fields[vol.Optional(key, default=eids)] = _entity_selector_for_key(key)
+            else:
+                fields[vol.Optional(key)] = _entity_selector_for_key(key)
+        elif val:
             fields[vol.Optional(key, default=val)] = _entity_selector_for_key(key)
         else:
             fields[vol.Optional(key)] = _entity_selector_for_key(key)
@@ -132,7 +142,12 @@ class GrowBoxCompanionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if CONF_CUSTOM_CATALOG_DIR in user_input:
                 data[CONF_CUSTOM_CATALOG_DIR] = str(user_input.get(CONF_CUSTOM_CATALOG_DIR) or "").strip()
             for key in ALL_ENTITY_MAPPING_KEYS:
-                if val := user_input.get(key):
+                val = user_input.get(key)
+                if key in INPUT_ENTITY_KEYS:
+                    eids = normalize_entity_list(val)
+                    if eids:
+                        data[key] = eids if len(eids) > 1 else eids[0]
+                elif val:
                     data[key] = val
             return self.async_create_entry(title=data[CONF_NAME], data=data)
 
@@ -174,8 +189,18 @@ class GrowBoxCompanionOptionsFlow(config_entries.OptionsFlow):
             merged_options[CONF_CUSTOM_CATALOG_DIR] = str(user_input.get(CONF_CUSTOM_CATALOG_DIR) or "").strip()
             for key in ALL_ENTITY_MAPPING_KEYS:
                 val = user_input.get(key)
-                if val:
+                if key in INPUT_ENTITY_KEYS:
+                    eids = normalize_entity_list(val)
+                    if eids:
+                        merged_options[key] = eids if len(eids) > 1 else eids[0]
+                    elif key in self._entry.data:
+                        merged_options[key] = []
+                    else:
+                        merged_options.pop(key, None)
+                elif val:
                     merged_options[key] = val
+                elif key in self._entry.data:
+                    merged_options[key] = ""
                 else:
                     merged_options.pop(key, None)
             return self.async_create_entry(title="", data=merged_options)
