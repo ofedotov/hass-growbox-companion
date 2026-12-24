@@ -173,13 +173,28 @@ class TestIntegrationE2E(unittest.TestCase):
             self.assertEqual(coord.cycle_state.cumulative_gdd, 0.0)
             self.assertEqual(coord.active_phase.id, "stratification")
 
-            # set_sow_date service works even after growbox_companion.date platform module is imported
+            # set_sow_date & set_cycle_state services work after platform modules are imported
             await hass.services.async_call(
                 DOMAIN,
                 "set_sow_date",
                 {"sow_date": "2026-11-25"},
             )
             self.assertEqual(coord.cycle_state.sow_date, "2026-11-25")
+            await hass.services.async_call(
+                DOMAIN,
+                "set_cycle_state",
+                {
+                    "sow_date": "2026-11-25",
+                    "phase_started_date": "2026-12-03",
+                    "cumulative_gdd": 426.7,
+                    "daily_gdd": 1.23,
+                    "cumulative_dli": 170.71,
+                    "daily_dli": 0.05,
+                },
+            )
+            self.assertAlmostEqual(coord.cycle_state.cumulative_gdd, 426.7)
+            self.assertAlmostEqual(coord.cycle_state.cumulative_dli, 170.71)
+            self.assertEqual(coord.cycle_state.phase_started_date, "2026-12-03")
             self.assertEqual(len(hass.config_entries.entities), 34)
 
             # generate_dashboard service response

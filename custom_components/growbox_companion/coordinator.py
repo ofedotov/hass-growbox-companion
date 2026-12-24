@@ -444,6 +444,33 @@ class GrowBoxCompanionCoordinator:
         await self._async_save_state()
         self._notify_listeners()
 
+    async def async_set_cycle_state(
+        self,
+        *,
+        sow_date: date | None = None,
+        phase_started_date: date | None = None,
+        cumulative_gdd: float | None = None,
+        daily_gdd: float | None = None,
+        cumulative_dli: float | None = None,
+        daily_dli: float | None = None,
+    ) -> None:
+        if sow_date is not None:
+            self.cycle_state.sow_date = sow_date.isoformat()
+        if phase_started_date is not None:
+            self.cycle_state.phase_started_date = phase_started_date.isoformat()
+        if cumulative_gdd is not None:
+            self.cycle_state.cumulative_gdd = max(0.0, float(cumulative_gdd))
+        if daily_gdd is not None:
+            self.cycle_state.daily_gdd = max(0.0, float(daily_gdd))
+        if cumulative_dli is not None:
+            self.cycle_state.cumulative_dli = max(0.0, float(cumulative_dli))
+        if daily_dli is not None:
+            self.cycle_state.daily_dli = max(0.0, float(daily_dli))
+        self.cycle_state.last_day_key = date.today().isoformat()
+        self.refresh_state()
+        await self._async_save_state()
+        self._notify_listeners()
+
     async def async_upsert_plant(self, plant: PlantProfile) -> None:
         self.catalog.upsert_user_plant(plant)
         await self._async_save_catalog()

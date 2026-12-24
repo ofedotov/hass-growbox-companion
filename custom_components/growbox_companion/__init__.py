@@ -21,6 +21,7 @@ from .const import (
     SERVICE_GENERATE_DASHBOARD,
     SERVICE_RELOAD_CATALOG,
     SERVICE_RESET_CYCLE,
+    SERVICE_SET_CYCLE_STATE,
     SERVICE_SET_SOW_DATE,
     SERVICE_UPSERT_PLANT,
 )
@@ -86,6 +87,21 @@ def _register_services(hass: HomeAssistant) -> None:
         sow_dt = dt.date.fromisoformat(sow_raw) if isinstance(sow_raw, str) else sow_raw
         await coord.async_set_sow_date(sow_dt)
 
+    async def _handle_set_cycle_state(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call)
+        sow_raw = call.data.get("sow_date")
+        sow_dt = dt.date.fromisoformat(sow_raw) if isinstance(sow_raw, str) and sow_raw else sow_raw
+        phase_raw = call.data.get("phase_started_date")
+        phase_dt = dt.date.fromisoformat(phase_raw) if isinstance(phase_raw, str) and phase_raw else phase_raw
+        await coord.async_set_cycle_state(
+            sow_date=sow_dt,
+            phase_started_date=phase_dt,
+            cumulative_gdd=float(call.data["cumulative_gdd"]) if "cumulative_gdd" in call.data else None,
+            daily_gdd=float(call.data["daily_gdd"]) if "daily_gdd" in call.data else None,
+            cumulative_dli=float(call.data["cumulative_dli"]) if "cumulative_dli" in call.data else None,
+            daily_dli=float(call.data["daily_dli"]) if "daily_dli" in call.data else None,
+        )
+
     async def _handle_upsert_plant(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call)
         try:
@@ -142,6 +158,22 @@ def _register_services(hass: HomeAssistant) -> None:
         SERVICE_SET_SOW_DATE,
         _handle_set_sow_date,
         schema=vol.Schema({**base_target, vol.Required("sow_date"): vol.Any(str, dt.date)}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_CYCLE_STATE,
+        _handle_set_cycle_state,
+        schema=vol.Schema(
+            {
+                **base_target,
+                vol.Optional("sow_date"): vol.Any(str, dt.date),
+                vol.Optional("phase_started_date"): vol.Any(str, dt.date),
+                vol.Optional("cumulative_gdd"): vol.Coerce(float),
+                vol.Optional("daily_gdd"): vol.Coerce(float),
+                vol.Optional("cumulative_dli"): vol.Coerce(float),
+                vol.Optional("daily_dli"): vol.Coerce(float),
+            }
+        ),
     )
     hass.services.async_register(
         DOMAIN,
@@ -202,6 +234,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 SERVICE_APPLY_PHASE_SETPOINTS,
                 SERVICE_ADVANCE_PHASE,
                 SERVICE_RESET_CYCLE,
+                SERVICE_SET_CYCLE_STATE,
                 SERVICE_SET_SOW_DATE,
                 SERVICE_UPSERT_PLANT,
                 SERVICE_DELETE_PLANT,

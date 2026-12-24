@@ -79,6 +79,68 @@ set_sow_date:
       selector:
         date:
 
+set_cycle_state:
+  name: Set / Migrate Cycle State
+  description: Set or migrate sow date, phase start date, and accumulated GDD/DLI counters for an in-progress batch.
+  fields:
+    entry_id:
+      name: Config Entry ID
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      required: false
+      selector:
+        device:
+          integration: growbox_companion
+    sow_date:
+      name: Sow Date
+      required: false
+      selector:
+        date:
+    phase_started_date:
+      name: Phase Started Date
+      required: false
+      selector:
+        date:
+    cumulative_gdd:
+      name: Cumulative GDD (°C·d)
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 0.01
+          mode: box
+    daily_gdd:
+      name: Daily GDD (°C·d)
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.01
+          mode: box
+    cumulative_dli:
+      name: Cumulative DLI (mol/m²)
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 0.01
+          mode: box
+    daily_dli:
+      name: Daily DLI (mol/m²/d)
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.01
+          mode: box
+
 upsert_plant:
   name: Upsert Plant Profile
   description: Create or override a plant profile in persistent storage.

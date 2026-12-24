@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "growbox_companion"
-VERSION = "1.0.0"
+VERSION = "1.0.3"
 
 PLATFORMS: list[Platform] = [
     Platform.SELECT,
@@ -127,6 +127,7 @@ SERVICE_APPLY_PHASE_SETPOINTS = "apply_phase_setpoints"
 SERVICE_ADVANCE_PHASE = "advance_phase"
 SERVICE_RESET_CYCLE = "reset_cycle"
 SERVICE_SET_SOW_DATE = "set_sow_date"
+SERVICE_SET_CYCLE_STATE = "set_cycle_state"
 SERVICE_UPSERT_PLANT = "upsert_plant"
 SERVICE_DELETE_PLANT = "delete_plant"
 SERVICE_RELOAD_CATALOG = "reload_catalog"

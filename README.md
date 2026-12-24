@@ -33,6 +33,7 @@ Copy `custom_components/growbox_companion` into `<config>/custom_components/grow
 - `growbox_companion.advance_phase` — move to next phase and push setpoints.
 - `growbox_companion.reset_cycle` — clear GDD/DLI accumulators, update sow date, return to first phase.
 - `growbox_companion.set_sow_date` — update sow/start date without resetting GDD/DLI.
+- `growbox_companion.set_cycle_state` — set or migrate sow date, phase start date, and accumulated GDD/DLI counters for an in-progress batch.
 - `growbox_companion.upsert_plant` — create or override a plant profile in storage.
 - `growbox_companion.delete_plant` — delete a custom plant or revert a built-in override.
 - `growbox_companion.reload_catalog` — reload built-in, directory JSON, and stored overrides.
