@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "growbox_companion"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 STATIC_URL_BASE = f"/{DOMAIN}/static"
 CARD_JS_FILENAME = "growbox-schematic-card.js"
 

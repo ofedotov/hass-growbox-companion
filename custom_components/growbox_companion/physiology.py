@@ -253,19 +253,38 @@ def evaluate_physiology(
     cycle_days = max(0, (now_date - sow_dt).days)
     phase_days = max(0, (now_date - phase_dt).days)
 
+    active_idx = 0
+    for idx, ph in enumerate(plant.phases):
+        if ph.id == phase.id:
+            active_idx = idx
+            break
+
+    prev_gdd = 0.0
+    prev_dli = 0.0
+    for prev_ph in plant.phases[:active_idx]:
+        if prev_ph.advancement.gdd_target > prev_gdd:
+            prev_gdd = prev_ph.advancement.gdd_target
+        if prev_ph.advancement.dli_target > prev_dli:
+            prev_dli = prev_ph.advancement.dli_target
+
     adv = phase.advancement
     pcts: list[float] = []
     if adv.min_days > 0:
         pcts.append(min(100.0, (phase_days / adv.min_days) * 100.0))
     if adv.gdd_target > 0.0:
-        pcts.append(min(100.0, (cycle_state.cumulative_gdd / adv.gdd_target) * 100.0))
+        base_gdd = prev_gdd if 0.0 < prev_gdd < adv.gdd_target else 0.0
+        span_gdd = adv.gdd_target - base_gdd
+        pcts.append(max(0.0, min(100.0, ((cycle_state.cumulative_gdd - base_gdd) / span_gdd) * 100.0)))
     if adv.dli_target > 0.0:
-        pcts.append(min(100.0, (cycle_state.cumulative_dli / adv.dli_target) * 100.0))
+        base_dli = prev_dli if 0.0 < prev_dli < adv.dli_target else 0.0
+        span_dli = adv.dli_target - base_dli
+        pcts.append(max(0.0, min(100.0, ((cycle_state.cumulative_dli - base_dli) / span_dli) * 100.0)))
 
     phase_progress_pct = round(min(pcts), 1) if pcts else 100.0
+    all_criteria_met = (not pcts) or all(p >= 100.0 for p in pcts)
 
     next_ph = plant.next_phase(phase.id)
-    phase_ready = bool(next_ph is not None and (not pcts or all(p >= 100.0 for p in pcts)))
+    phase_ready = bool(next_ph is not None and all_criteria_met)
 
     # ETA estimation using days remaining and observed GDD rate
     eta_candidates: list[float] = []
@@ -295,28 +314,29 @@ def evaluate_physiology(
     else:
         phase_eta_days = None
 
-    # Milestones list for markdown dashboard
+    # Milestones list for markdown dashboard (completed < active_idx, active == active_idx, pending > active_idx)
     milestones: list[dict[str, Any]] = []
-    for ph in plant.phases:
+    for idx, ph in enumerate(plant.phases):
         a = ph.advancement
-        g_done = (a.gdd_target <= 0.0) or (cycle_state.cumulative_gdd >= a.gdd_target)
-        d_done = (a.dli_target <= 0.0) or (cycle_state.cumulative_dli >= a.dli_target)
-        if ph.id == phase.id:
+        if idx < active_idx:
+            ph_pct = 100.0
+            ph_reached = True
+        elif idx == active_idx:
             ph_pct = phase_progress_pct
-        elif a.gdd_target > 0.0:
-            ph_pct = round(min(100.0, (cycle_state.cumulative_gdd / a.gdd_target) * 100.0), 1)
+            ph_reached = all_criteria_met
         else:
-            ph_pct = 100.0 if g_done else 0.0
+            ph_pct = 0.0
+            ph_reached = False
         milestones.append(
             {
                 "id": ph.id,
                 "name": ph.name,
-                "active": ph.id == phase.id,
+                "active": idx == active_idx,
                 "min_days": a.min_days,
                 "gdd_target": a.gdd_target,
                 "dli_target": a.dli_target,
                 "progress_pct": ph_pct,
-                "reached": g_done and d_done and (ph.id != phase.id or phase_days >= a.min_days),
+                "reached": ph_reached,
             }
         )
 

@@ -123,6 +123,34 @@ class TestPhysiology(unittest.TestCase):
         self.assertEqual(snap_ready.phase_progress_pct, 100.0)
         self.assertEqual(snap_ready.phase_eta_days, 0.0)
 
+    def test_milestone_monotonic_phase_progress(self) -> None:
+        veg = self.paulownia.get_phase("vegetative")
+        assert veg is not None
+        today = date(2026, 12, 28)
+        st = CycleState(
+            plant_id="paulownia",
+            phase_id="vegetative",
+            sow_date="2026-11-25",
+            phase_started_date="2026-12-27",
+            cumulative_gdd=480.66,
+            cumulative_dli=202.58,
+            last_day_key=today.isoformat(),
+        )
+        snap = evaluate_physiology(veg, self.paulownia, st, {}, False, today)
+        ms = {m["id"]: m for m in snap.milestones}
+        # Completed earlier phases show Reached (100%)
+        self.assertTrue(ms["germination"]["reached"])
+        self.assertEqual(ms["germination"]["progress_pct"], 100.0)
+        self.assertTrue(ms["early_seedling"]["reached"])
+        self.assertEqual(ms["early_seedling"]["progress_pct"], 100.0)
+        # Active phase shows incremental progress within Vegetative, not exceeded by future Hardening phase
+        self.assertFalse(ms["vegetative"]["reached"])
+        self.assertGreater(ms["vegetative"]["progress_pct"], 0.0)
+        self.assertLess(ms["vegetative"]["progress_pct"], 10.0)
+        # Future phase (Hardening) has not started -> 0.0% and not reached
+        self.assertFalse(ms["hardening"]["reached"])
+        self.assertEqual(ms["hardening"]["progress_pct"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
