@@ -17,12 +17,12 @@ from datetime import timedelta
 
 from .catalog import PlantCatalog
 from .const import (
-    ALL_ENTITY_MAPPING_KEYS,
     CATALOG_STORE_KEY,
     CONF_AIR_HUMIDITY_ENTITY,
     CONF_AIR_TEMP_ENTITY,
     CONF_AIR_VPD_ENTITY,
     CONF_CUSTOM_CATALOG_DIR,
+    CONF_DEVICE_ID,
     CONF_EC_ENTITY,
     CONF_ILLUMINANCE_ENTITY,
     CONF_INITIAL_PHASE,
@@ -38,7 +38,6 @@ from .const import (
     DEFAULT_PLANT_ID,
     DOMAIN,
     INPUT_ENTITY_KEYS,
-    SENSOR_POOL_BOUNDS,
     SETPOINT_KEYS,
     SETPOINT_PUSH_EPS,
     SETPOINT_TOLERANCE_BY_KEY,
@@ -47,8 +46,9 @@ from .const import (
     UPDATE_INTERVAL_SECONDS,
 )
 from .dashboard import generate_dashboard_yaml
+from .discovery import discover_esphome_entities, resolve_controller_device_id
 from .models import CycleState, Phenophase, PhysiologySnapshot, PlantProfile
-from .physiology import accumulate_interval, compute_ppfd, evaluate_physiology, resolve_sensor_pool
+from .physiology import accumulate_interval, compute_ppfd, evaluate_physiology
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -74,25 +74,6 @@ def _parse_bool_state(hass: HomeAssistant, entity_id: str | None) -> bool | None
     return state.state == STATE_ON
 
 
-def normalize_entity_list(raw: Any) -> list[str]:
-    """Normalize a single entity_id string, comma-separated string, or sequence into a clean list."""
-    if raw is None:
-        return []
-    items: list[str] = []
-    if isinstance(raw, str):
-        parts = [p.strip() for p in raw.split(",")]
-        items.extend(p for p in parts if p)
-    elif isinstance(raw, (list, tuple, set)):
-        for elem in raw:
-            if isinstance(elem, str) and elem.strip():
-                items.append(elem.strip())
-    deduped: list[str] = []
-    for eid in items:
-        if eid not in deduped:
-            deduped.append(eid)
-    return deduped
-
-
 def _slugify_object_id(name: str) -> str:
     out = []
     prev_us = False
@@ -114,12 +95,15 @@ class GrowBoxCompanionCoordinator:
         self.entry = entry
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], None]] = []
+        self._state_watch_unsub: Callable[[], None] | None = None
+        self._watched_eids: tuple[str, ...] = ()
         self._catalog_store: Store = Store(hass, STORE_VERSION, CATALOG_STORE_KEY)
         self._state_store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self.catalog = PlantCatalog(custom_dir=self.get_config(CONF_CUSTOM_CATALOG_DIR), autoload=False)
         self.cycle_state: CycleState = CycleState(plant_id=DEFAULT_PLANT_ID, phase_id="germination")
+        self.device_id: str = ""
+        self.discovered_entities: dict[str, str] = {}
         self.snapshot: PhysiologySnapshot | None = None
-        self.pool_stats: dict[str, dict[str, Any]] = {}
         self.drifted_setpoints: list[str] = []
         self.setpoints_synced: bool = True
         self._last_tick_monotonic: float | None = None
@@ -138,22 +122,44 @@ class GrowBoxCompanionCoordinator:
             return self.entry.options[key]
         return self.entry.data.get(key, default)
 
-    def get_entity_list(self, key: str) -> list[str]:
-        return normalize_entity_list(self.get_config(key))
+    def get_esphome_entity(self, key: str) -> str | None:
+        return self.discovered_entities.get(key)
 
-    def entity_map(self) -> dict[str, Any]:
-        result: dict[str, Any] = {}
-        for key in ALL_ENTITY_MAPPING_KEYS:
-            val = self.get_config(key)
-            if key in INPUT_ENTITY_KEYS:
-                eids = normalize_entity_list(val)
-                if len(eids) == 1:
-                    result[key] = eids[0]
-                elif len(eids) > 1:
-                    result[key] = eids
-            elif isinstance(val, str) and val.strip():
-                result[key] = val.strip()
-        return result
+    def entity_map(self) -> dict[str, str]:
+        return dict(self.discovered_entities)
+
+    def _refresh_discovered_entities(self) -> bool:
+        merged_cfg = dict(self.entry.data)
+        if self.entry.options:
+            merged_cfg.update(self.entry.options)
+        self.device_id = resolve_controller_device_id(
+            self.hass,
+            self.get_config(CONF_DEVICE_ID),
+            merged_cfg,
+        )
+        new_map = discover_esphome_entities(self.hass, self.device_id) if self.device_id else {}
+        changed = new_map != self.discovered_entities
+        self.discovered_entities = new_map
+
+        watched: list[str] = []
+        for key in INPUT_ENTITY_KEYS:
+            if eid := self.discovered_entities.get(key):
+                watched.append(eid)
+        for key in SETPOINT_KEYS:
+            if eid := self.discovered_entities.get(CONF_SETPOINT_ENTITIES[key]):
+                watched.append(eid)
+        unique_watched = tuple(dict.fromkeys(watched))
+
+        if unique_watched != self._watched_eids:
+            if self._state_watch_unsub is not None:
+                self._state_watch_unsub()
+                self._state_watch_unsub = None
+            self._watched_eids = unique_watched
+            if unique_watched:
+                self._state_watch_unsub = async_track_state_change_event(
+                    self.hass, list(unique_watched), self._on_watched_state_changed
+                )
+        return changed
 
     @property
     def active_plant(self) -> PlantProfile:
@@ -217,18 +223,12 @@ class GrowBoxCompanionCoordinator:
         _ = self.active_phase
         self.cycle_state.ensure_dates(date.today())
 
-        # Subscribe to all mapped input sensor pools (any N entities per channel) and ESPHome setpoint numbers
-        watched: list[str] = []
-        for key in INPUT_ENTITY_KEYS:
-            watched.extend(self.get_entity_list(key))
-        for key in SETPOINT_KEYS:
-            if eid := self.get_config(CONF_SETPOINT_ENTITIES[key]):
-                watched.append(eid)
-
-        unique_watched = list(dict.fromkeys(watched))
-        if unique_watched:
+        # Discover and subscribe strictly to entities exposed by the bound ESPHome growbox_controller device
+        self._refresh_discovered_entities()
+        bus = getattr(self.hass, "bus", None)
+        if bus is not None and hasattr(bus, "async_listen"):
             self._unsubs.append(
-                async_track_state_change_event(self.hass, unique_watched, self._on_watched_state_changed)
+                bus.async_listen("entity_registry_updated", self._on_entity_registry_updated)
             )
 
         self._last_tick_monotonic = time.monotonic()
@@ -244,10 +244,20 @@ class GrowBoxCompanionCoordinator:
         self.refresh_state()
 
     async def async_unload(self) -> None:
+        if self._state_watch_unsub is not None:
+            self._state_watch_unsub()
+            self._state_watch_unsub = None
+        self._watched_eids = ()
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
         await self._async_save_state()
+
+    @callback
+    def _on_entity_registry_updated(self, event: Event) -> None:
+        if self._refresh_discovered_entities():
+            self.refresh_state()
+            self._notify_listeners()
 
     @callback
     def _on_watched_state_changed(self, event: Event) -> None:
@@ -282,39 +292,25 @@ class GrowBoxCompanionCoordinator:
             today.isoformat(),
         )
 
-    def _resolve_pool_channel(self, conf_key: str) -> float | None:
-        eids = self.get_entity_list(conf_key)
-        lo, hi = SENSOR_POOL_BOUNDS[conf_key]
-        raw_vals = [_parse_float_state(self.hass, eid) for eid in eids]
-        eff_val, valid_count = resolve_sensor_pool(raw_vals, lo, hi)
-        self.pool_stats[conf_key] = {
-            "active_sensors": valid_count,
-            "configured_sensors": len(eids),
-            "sources": eids,
-        }
-        return eff_val
-
     def _read_inputs(self) -> dict[str, float | None]:
-        lux = self._resolve_pool_channel(CONF_ILLUMINANCE_ENTITY)
+        lux = _parse_float_state(self.hass, self.get_esphome_entity(CONF_ILLUMINANCE_ENTITY))
         factor = float(self.get_config(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD) or DEFAULT_LUX_TO_PPFD)
         return {
-            "soil_temp": self._resolve_pool_channel(CONF_SOIL_TEMP_ENTITY),
-            "air_temp": self._resolve_pool_channel(CONF_AIR_TEMP_ENTITY),
-            "air_humidity": self._resolve_pool_channel(CONF_AIR_HUMIDITY_ENTITY),
-            "air_vpd": self._resolve_pool_channel(CONF_AIR_VPD_ENTITY),
-            "soil_moisture": self._resolve_pool_channel(CONF_SOIL_MOISTURE_ENTITY),
+            "soil_temp": _parse_float_state(self.hass, self.get_esphome_entity(CONF_SOIL_TEMP_ENTITY)),
+            "air_temp": _parse_float_state(self.hass, self.get_esphome_entity(CONF_AIR_TEMP_ENTITY)),
+            "air_humidity": _parse_float_state(self.hass, self.get_esphome_entity(CONF_AIR_HUMIDITY_ENTITY)),
+            "air_vpd": _parse_float_state(self.hass, self.get_esphome_entity(CONF_AIR_VPD_ENTITY)),
+            "soil_moisture": _parse_float_state(self.hass, self.get_esphome_entity(CONF_SOIL_MOISTURE_ENTITY)),
             "illuminance": lux,
             "ppfd": compute_ppfd(lux, factor),
-            "ec": self._resolve_pool_channel(CONF_EC_ENTITY),
+            "ec": _parse_float_state(self.hass, self.get_esphome_entity(CONF_EC_ENTITY)),
         }
 
     def _resolve_is_day(self) -> bool:
-        eids = self.get_entity_list(CONF_IS_DAY_ENTITY)
-        bool_vals = [b for b in (_parse_bool_state(self.hass, eid) for eid in eids) if b is not None]
-        if bool_vals:
-            on_count = sum(1 for b in bool_vals if b)
-            return (on_count * 2) >= len(bool_vals)
-        # Fallback if ESPHome is_day entity is not mapped
+        val = _parse_bool_state(self.hass, self.get_esphome_entity(CONF_IS_DAY_ENTITY))
+        if val is not None:
+            return val
+        # Fallback if ESPHome is_day entity is not exposed
         hour = datetime.now().hour
         photoperiod = self.active_phase.setpoints.photoperiod_hours
         if photoperiod <= 0.0:
@@ -332,7 +328,7 @@ class GrowBoxCompanionCoordinator:
         sp = self.active_phase.setpoints
         drifted: list[str] = []
         for key in SETPOINT_KEYS:
-            eid = self.get_config(CONF_SETPOINT_ENTITIES[key])
+            eid = self.get_esphome_entity(CONF_SETPOINT_ENTITIES[key])
             if not eid:
                 continue
             live = _parse_float_state(self.hass, eid)
@@ -345,6 +341,7 @@ class GrowBoxCompanionCoordinator:
         return (len(drifted) == 0, drifted)
 
     def refresh_state(self, now_date: date | None = None) -> PhysiologySnapshot:
+        self._refresh_discovered_entities()
         today = now_date or date.today()
         readings = self._read_inputs()
         is_day = self._resolve_is_day()
@@ -400,12 +397,13 @@ class GrowBoxCompanionCoordinator:
         return True
 
     async def async_apply_setpoints(self) -> list[str]:
-        """Push active phase setpoints to mapped ESPHome number.* entities."""
+        """Push active phase setpoints to ESPHome growbox_controller number.* entities."""
+        self._refresh_discovered_entities()
         sp = self.active_phase.setpoints
         pushed: list[str] = []
 
         for key in SETPOINT_KEYS:
-            eid = self.get_config(CONF_SETPOINT_ENTITIES[key])
+            eid = self.get_esphome_entity(CONF_SETPOINT_ENTITIES[key])
             if not eid:
                 continue
             state = self.hass.states.get(eid)

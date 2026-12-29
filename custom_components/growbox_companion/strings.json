@@ -3,54 +3,18 @@
     "step": {
       "user": {
         "title": "Add GrowBox Companion",
-        "description": "Pair with an ESPHome growbox_controller device to auto-discover sensors and setpoints.",
+        "description": "Select the ESPHome growbox_controller device. All telemetry and setpoints are read directly from the controller component.",
         "data": {
           "name": "Instance Name",
-          "device_id": "ESPHome Controller Device (optional)",
+          "device_id": "ESPHome Controller Device",
           "initial_plant": "Initial Plant",
+          "lux_to_ppfd": "Lux to PPFD Factor",
           "custom_catalog_dir": "Custom JSON Catalog Directory (optional)"
         }
-      },
-      "entities": {
-        "title": "Review Entity Mappings",
-        "description": "Auto-discovered entities are pre-filled. Adjust any override below.",
-        "data": {
-          "lux_to_ppfd": "Lux to PPFD Factor",
-          "custom_catalog_dir": "Custom JSON Catalog Directory (optional)",
-          "soil_temp_entity": "Soil Temperature Sensor",
-          "air_temp_entity": "Air Temperature Sensor",
-          "air_humidity_entity": "Air Humidity Sensor",
-          "air_vpd_entity": "Air VPD Sensor",
-          "soil_moisture_entity": "Soil Moisture Sensor",
-          "illuminance_entity": "Illuminance Sensor (lx)",
-          "ec_entity": "Conductivity / EC Sensor",
-          "is_day_entity": "Is Day Binary Sensor",
-          "number_photoperiod_hours": "Photoperiod Hours Number",
-          "number_day_target_temp": "Day Target Temp Number",
-          "number_night_target_temp": "Night Target Temp Number",
-          "number_target_vpd": "Target VPD Number",
-          "number_circulation_day_speed": "Circulation Day Speed Number",
-          "number_circulation_night_speed": "Circulation Night Speed Number",
-          "number_exhaust_base_speed": "Exhaust Base Speed Number",
-          "number_start_moisture": "Start Moisture Number",
-          "number_target_moisture": "Target Moisture Number",
-          "fault_lockout_entity": "Fault Lockout Binary Sensor",
-          "watering_lockout_entity": "Watering Lockout Binary Sensor",
-          "humidifier_lockout_entity": "Humidifier Lockout Binary Sensor",
-          "humidifier_empty_entity": "Humidifier Empty Binary Sensor",
-          "overheat_active_entity": "Overheat Active Binary Sensor",
-          "watering_status_entity": "Watering Status Sensor",
-          "humidifier_tanks_entity": "Humidifier Tanks Sensor",
-          "heat_duty_entity": "Heat Duty Sensor",
-          "daily_pumped_entity": "Daily Pumped Sensor",
-          "auto_photoperiod_entity": "Auto Photoperiod Switch",
-          "auto_heating_entity": "Auto Heating Switch",
-          "auto_humidifier_entity": "Auto Humidifier Switch",
-          "auto_circulation_entity": "Auto Circulation / Blower Switch",
-          "auto_exhaust_entity": "Auto Exhaust Switch",
-          "auto_watering_entity": "Auto Watering Switch"
-        }
       }
+    },
+    "error": {
+      "invalid_esphome_device": "Selected device does not expose ESPHome growbox_controller entities."
     }
   },
   "options": {
@@ -58,49 +22,18 @@
       "init": {
         "title": "GrowBox Companion Options",
         "menu_options": {
-          "mappings": "Entity Mappings & Conversion",
+          "controller": "ESPHome Controller & Conversion",
           "add_plant": "Add Custom Plant",
           "edit_phase": "Edit Plant Phase",
           "delete_plant": "Delete Custom Plant / Revert Override"
         }
       },
-      "mappings": {
-        "title": "Entity Mappings & Conversion",
+      "controller": {
+        "title": "ESPHome Controller & Conversion",
         "data": {
+          "device_id": "ESPHome Controller Device",
           "lux_to_ppfd": "Lux to PPFD Factor",
-          "custom_catalog_dir": "Custom JSON Catalog Directory (optional)",
-          "soil_temp_entity": "Soil Temperature Sensor",
-          "air_temp_entity": "Air Temperature Sensor",
-          "air_humidity_entity": "Air Humidity Sensor",
-          "air_vpd_entity": "Air VPD Sensor",
-          "soil_moisture_entity": "Soil Moisture Sensor",
-          "illuminance_entity": "Illuminance Sensor (lx)",
-          "ec_entity": "Conductivity / EC Sensor",
-          "is_day_entity": "Is Day Binary Sensor",
-          "number_photoperiod_hours": "Photoperiod Hours Number",
-          "number_day_target_temp": "Day Target Temp Number",
-          "number_night_target_temp": "Night Target Temp Number",
-          "number_target_vpd": "Target VPD Number",
-          "number_circulation_day_speed": "Circulation Day Speed Number",
-          "number_circulation_night_speed": "Circulation Night Speed Number",
-          "number_exhaust_base_speed": "Exhaust Base Speed Number",
-          "number_start_moisture": "Start Moisture Number",
-          "number_target_moisture": "Target Moisture Number",
-          "fault_lockout_entity": "Fault Lockout Binary Sensor",
-          "watering_lockout_entity": "Watering Lockout Binary Sensor",
-          "humidifier_lockout_entity": "Humidifier Lockout Binary Sensor",
-          "humidifier_empty_entity": "Humidifier Empty Binary Sensor",
-          "overheat_active_entity": "Overheat Active Binary Sensor",
-          "watering_status_entity": "Watering Status Sensor",
-          "humidifier_tanks_entity": "Humidifier Tanks Sensor",
-          "heat_duty_entity": "Heat Duty Sensor",
-          "daily_pumped_entity": "Daily Pumped Sensor",
-          "auto_photoperiod_entity": "Auto Photoperiod Switch",
-          "auto_heating_entity": "Auto Heating Switch",
-          "auto_humidifier_entity": "Auto Humidifier Switch",
-          "auto_circulation_entity": "Auto Circulation / Blower Switch",
-          "auto_exhaust_entity": "Auto Exhaust Switch",
-          "auto_watering_entity": "Auto Watering Switch"
+          "custom_catalog_dir": "Custom JSON Catalog Directory (optional)"
         }
       },
       "add_plant": {
@@ -173,6 +106,7 @@
       }
     },
     "error": {
+      "invalid_esphome_device": "Selected device does not expose ESPHome growbox_controller entities.",
       "invalid_plant": "Invalid plant parameters or bounds out of range.",
       "invalid_phase": "Invalid phase parameters or min > max."
     },

@@ -4,7 +4,7 @@ HACS-ready Home Assistant custom integration pairing with the domain-agnostic ES
 
 ## Features
 
-- **Multi-instance Config Flow:** Bind one companion entry per growbox. Selecting an ESPHome device auto-discovers its `number.*` setpoints, sensors, binary sensors, text sensors, and auto-mode switches from the entity registry, with manual overrides.
+- **Zero-probe-knowledge ESPHome device binding:** Bind one companion entry per growbox strictly to an ESPHome `growbox_controller` device (`device_id`). Sensor pooling and hardware filtering run exclusively inside `esphome-growbox-controller`; Companion never references individual BLE/wired probes and dynamically reads all resolved telemetry (`soil_moisture`, `soil_conductivity`, `illuminance`, `soil_temperature`, `air_temperature`, `air_humidity`, `air_vpd`, `is_day`), `number.*` setpoints, lockouts, and auto-mode switches directly from the ESPHome controller device.
 - **Built-in plant catalog (5 species, bilingual EN/RU labels):**
   1. `paulownia` — Paulownia / Павловния (*Paulownia tomentosa*)
   2. `gleditsia_triacanthos` — Honey Locust / Гледичия трёхколючковая (*Gleditsia triacanthos*)
@@ -13,7 +13,7 @@ HACS-ready Home Assistant custom integration pairing with the domain-agnostic ES
   5. `thuja_cuttings` — Thuja Cuttings / Черенкование туи (*Thuja occidentalis*)
 - **Custom catalog layers:** Built-in `data/plants.json` -> optional custom JSON directory (`*.json`) -> UI Options Flow / service overrides persisted in Home Assistant `Store`.
 - **Safe setpoint synchronization:** Pushes setpoints to ESPHome `number.*` entities on plant/phase change, Advance Phase, or Apply Phase Setpoints. Does not overwrite manual ESPHome edits between switches; reports drift via `binary_sensor.*_setpoints_synced`.
-- **Optimal bands & derived physiology:** Exposes 12 optimal envelope sensors (`optimal_*_min`, `optimal_*_max`, `optimal_*_target`), 10 derived physiology sensors (`air_vpd`, `dew_point`, `ppfd`, `projected_dli`, `root_air_delta_t`, `daily_gdd`, `cumulative_gdd`, `daily_dli`, `cumulative_dli`, `ptr`), and 3 status/progress sensors (`climate_status`, `phase_progress`, `phase_eta_days`).
+- **Optimal bands, ESPHome telemetry mirrors & derived physiology:** Exposes 12 optimal envelope sensors (`optimal_*_min`, `optimal_*_max`, `optimal_*_target`), 3 ESPHome controller mirror entities (`soil_moisture`, `soil_ec`, `illuminance` with `source_entity` attribute), 10 derived physiology sensors (`air_vpd`, `dew_point`, `ppfd`, `projected_dli`, `root_air_delta_t`, `daily_gdd`, `cumulative_gdd`, `daily_dli`, `cumulative_dli`, `ptr`), and 3 status/progress sensors (`climate_status`, `phase_progress`, `phase_eta_days`).
 - **Built-in cards & bundled 2.5D schematic card:** Dashboard generator emits Lovelace YAML using `sections`, `heading`, `conditional`, `tile`, `markdown`, and `history-graph` (plus optional `include_schematic: true` for the bundled `custom:growbox-schematic-card` interactive 21:9 cutaway schematic with phase-driven dome lid and 4-state telemetry overlays).
 - **Localizations:** `strings.json`, `translations/en.json`, `translations/ru.json`, `translations/uk.json`.
 

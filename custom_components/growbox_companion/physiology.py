@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
 from datetime import date
 from typing import Any
 
@@ -23,35 +22,6 @@ _WARN_MARGINS: dict[str, float] = {
     "ppfd": 40.0,
     "ec": 200.0,
 }
-
-
-def resolve_sensor_pool(
-    values: Iterable[float | None],
-    min_valid: float = -math.inf,
-    max_valid: float = math.inf,
-) -> tuple[float | None, int]:
-    """Universal multi-sensor selector matching ESP32 SensorPool::resolve.
-
-    Filters out None, NaN, and out-of-bounds readings (e.g. <5% probe-in-air),
-    then returns the statistical median (middle value for odd N, mean of middle
-    pair for even N, direct value for N=1) and valid sensor count.
-    """
-    valid: list[float] = []
-    for raw in values:
-        if raw is None:
-            continue
-        fval = float(raw)
-        if math.isnan(fval) or fval < min_valid or fval > max_valid:
-            continue
-        valid.append(fval)
-    if not valid:
-        return (None, 0)
-    valid.sort()
-    n = len(valid)
-    mid = n // 2
-    if n % 2 == 1:
-        return (valid[mid], n)
-    return (0.5 * (valid[mid - 1] + valid[mid]), n)
 
 
 def compute_vpd_kpa(temp_c: float | None, rh_pct: float | None) -> float | None:

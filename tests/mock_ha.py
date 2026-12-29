@@ -193,9 +193,30 @@ class FakeHttp:
         self.static_paths.extend(configs)
 
 
+class FakeEventBus:
+    def __init__(self) -> None:
+        self._listeners: dict[str, list[Callable[[Any], None]]] = {}
+
+    def async_listen(self, event_type: str, cb: Callable[[Any], None]) -> Callable[[], None]:
+        bucket = self._listeners.setdefault(event_type, [])
+        bucket.append(cb)
+
+        def _remove() -> None:
+            if cb in bucket:
+                bucket.remove(cb)
+
+        return _remove
+
+    def fire(self, event_type: str, data: dict[str, Any] | None = None) -> None:
+        ev = types.SimpleNamespace(event_type=event_type, data=data or {})
+        for cb in list(self._listeners.get(event_type, [])):
+            cb(ev)
+
+
 class FakeHass:
     def __init__(self) -> None:
         self.data: dict[str, Any] = {}
+        self.bus = FakeEventBus()
         self.http = FakeHttp()
         self.extra_js_urls: list[str] = []
         self.states = FakeStates()

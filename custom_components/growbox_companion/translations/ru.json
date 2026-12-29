@@ -3,54 +3,18 @@
     "step": {
       "user": {
         "title": "Добавить GrowBox Companion",
-        "description": "Привяжите устройство ESPHome growbox_controller для автопоиска датчиков и уставок.",
+        "description": "Выберите устройство ESPHome growbox_controller. Все показатели и уставки считываются напрямую из компонента контроллера.",
         "data": {
           "name": "Название экземпляра",
-          "device_id": "Устройство ESPHome (опционально)",
+          "device_id": "Устройство ESPHome контроллера",
           "initial_plant": "Начальная культура",
+          "lux_to_ppfd": "Коэффициент Lux -> PPFD",
           "custom_catalog_dir": "Каталог JSON-профилей (опционально)"
         }
-      },
-      "entities": {
-        "title": "Проверка привязки сущностей",
-        "description": "Найденные сущности заполнены автоматически. При необходимости скорректируйте вручную.",
-        "data": {
-          "lux_to_ppfd": "Коэффициент Lux -> PPFD",
-          "custom_catalog_dir": "Каталог JSON-профилей (опционально)",
-          "soil_temp_entity": "Датчик температуры субстрата",
-          "air_temp_entity": "Датчик температуры воздуха",
-          "air_humidity_entity": "Датчик влажности воздуха",
-          "air_vpd_entity": "Датчик VPD воздуха",
-          "soil_moisture_entity": "Датчик влажности субстрата",
-          "illuminance_entity": "Датчик освещённости (лк)",
-          "ec_entity": "Датчик EC / электропроводности",
-          "is_day_entity": "Бинарный датчик дня (Is Day)",
-          "number_photoperiod_hours": "Уставка фотопериода (ч)",
-          "number_day_target_temp": "Уставка дневной температуры",
-          "number_night_target_temp": "Уставка ночной температуры",
-          "number_target_vpd": "Уставка VPD",
-          "number_circulation_day_speed": "Скорость обдува днём",
-          "number_circulation_night_speed": "Скорость обдува ночью",
-          "number_exhaust_base_speed": "Базовая скорость вытяжки",
-          "number_start_moisture": "Влажность старта полива",
-          "number_target_moisture": "Целевая влажность полива",
-          "fault_lockout_entity": "Блокировка полива / сбой",
-          "watering_lockout_entity": "Блокировка полива",
-          "humidifier_lockout_entity": "Блокировка увлажнителя",
-          "humidifier_empty_entity": "Пустой бак увлажнителя",
-          "overheat_active_entity": "Активен перегрев",
-          "watering_status_entity": "Статус полива",
-          "humidifier_tanks_entity": "Баки увлажнителя",
-          "heat_duty_entity": "Мощность подогрева",
-          "daily_pumped_entity": "Полив за сутки",
-          "auto_photoperiod_entity": "Авто фотопериод",
-          "auto_heating_entity": "Авто подогрев",
-          "auto_humidifier_entity": "Авто увлажнитель",
-          "auto_circulation_entity": "Авто обдув / улитка",
-          "auto_exhaust_entity": "Авто вытяжка",
-          "auto_watering_entity": "Авто полив"
-        }
       }
+    },
+    "error": {
+      "invalid_esphome_device": "Выбранное устройство не содержит сущностей ESPHome growbox_controller."
     }
   },
   "options": {
@@ -58,49 +22,18 @@
       "init": {
         "title": "Настройки GrowBox Companion",
         "menu_options": {
-          "mappings": "Привязка сущностей и коэффициенты",
+          "controller": "Контроллер ESPHome и коэффициенты",
           "add_plant": "Добавить свою культуру",
           "edit_phase": "Редактировать фазу",
           "delete_plant": "Удалить культуру / сбросить переопределение"
         }
       },
-      "mappings": {
-        "title": "Привязка сущностей и коэффициенты",
+      "controller": {
+        "title": "Контроллер ESPHome и коэффициенты",
         "data": {
+          "device_id": "Устройство ESPHome контроллера",
           "lux_to_ppfd": "Коэффициент Lux -> PPFD",
-          "custom_catalog_dir": "Каталог JSON-профилей (опционально)",
-          "soil_temp_entity": "Датчик температуры субстрата",
-          "air_temp_entity": "Датчик температуры воздуха",
-          "air_humidity_entity": "Датчик влажности воздуха",
-          "air_vpd_entity": "Датчик VPD воздуха",
-          "soil_moisture_entity": "Датчик влажности субстрата",
-          "illuminance_entity": "Датчик освещённости (лк)",
-          "ec_entity": "Датчик EC / электропроводности",
-          "is_day_entity": "Бинарный датчик дня (Is Day)",
-          "number_photoperiod_hours": "Уставка фотопериода (ч)",
-          "number_day_target_temp": "Уставка дневной температуры",
-          "number_night_target_temp": "Уставка ночной температуры",
-          "number_target_vpd": "Уставка VPD",
-          "number_circulation_day_speed": "Скорость обдува днём",
-          "number_circulation_night_speed": "Скорость обдува ночью",
-          "number_exhaust_base_speed": "Базовая скорость вытяжки",
-          "number_start_moisture": "Влажность старта полива",
-          "number_target_moisture": "Целевая влажность полива",
-          "fault_lockout_entity": "Блокировка полива / сбой",
-          "watering_lockout_entity": "Блокировка полива",
-          "humidifier_lockout_entity": "Блокировка увлажнителя",
-          "humidifier_empty_entity": "Пустой бак увлажнителя",
-          "overheat_active_entity": "Активен перегрев",
-          "watering_status_entity": "Статус полива",
-          "humidifier_tanks_entity": "Баки увлажнителя",
-          "heat_duty_entity": "Мощность подогрева",
-          "daily_pumped_entity": "Полив за сутки",
-          "auto_photoperiod_entity": "Авто фотопериод",
-          "auto_heating_entity": "Авто подогрев",
-          "auto_humidifier_entity": "Авто увлажнитель",
-          "auto_circulation_entity": "Авто обдув / улитка",
-          "auto_exhaust_entity": "Авто вытяжка",
-          "auto_watering_entity": "Авто полив"
+          "custom_catalog_dir": "Каталог JSON-профилей (опционально)"
         }
       },
       "add_plant": {
@@ -173,6 +106,7 @@
       }
     },
     "error": {
+      "invalid_esphome_device": "Выбранное устройство не содержит сущностей ESPHome growbox_controller.",
       "invalid_plant": "Некорректные параметры культуры или выход за пределы.",
       "invalid_phase": "Некорректные параметры фазы или min > max."
     },

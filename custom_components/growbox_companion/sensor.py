@@ -270,7 +270,7 @@ SENSOR_DESCRIPTIONS: tuple[CompanionSensorDescription, ...] = (
         icon="mdi:scale-balance",
         value_fn=lambda s: s.ptr,
     ),
-    # Resolved multi-sensor pool sensors (3)
+    # ESPHome growbox_controller mirror sensors (3)
     CompanionSensorDescription(
         key="soil_moisture",
         translation_key="soil_moisture",
@@ -280,7 +280,7 @@ SENSOR_DESCRIPTIONS: tuple[CompanionSensorDescription, ...] = (
         suggested_display_precision=1,
         icon="mdi:water-percent",
         value_fn=lambda s: s.soil_moisture_pct,
-        attrs_fn=lambda c, s: dict(c.pool_stats.get(CONF_SOIL_MOISTURE_ENTITY, {})),
+        attrs_fn=lambda c, s: {"source_entity": c.get_esphome_entity(CONF_SOIL_MOISTURE_ENTITY)},
     ),
     CompanionSensorDescription(
         key="soil_ec",
@@ -290,7 +290,7 @@ SENSOR_DESCRIPTIONS: tuple[CompanionSensorDescription, ...] = (
         suggested_display_precision=0,
         icon="mdi:flash-triangle-outline",
         value_fn=lambda s: s.ec_us_cm,
-        attrs_fn=lambda c, s: dict(c.pool_stats.get(CONF_EC_ENTITY, {})),
+        attrs_fn=lambda c, s: {"source_entity": c.get_esphome_entity(CONF_EC_ENTITY)},
     ),
     CompanionSensorDescription(
         key="illuminance",
@@ -301,7 +301,7 @@ SENSOR_DESCRIPTIONS: tuple[CompanionSensorDescription, ...] = (
         suggested_display_precision=0,
         icon="mdi:brightness-5",
         value_fn=lambda s: s.illuminance_lx,
-        attrs_fn=lambda c, s: dict(c.pool_stats.get(CONF_ILLUMINANCE_ENTITY, {})),
+        attrs_fn=lambda c, s: {"source_entity": c.get_esphome_entity(CONF_ILLUMINANCE_ENTITY)},
     ),
     # Status & progress sensors (3)
     CompanionSensorDescription(

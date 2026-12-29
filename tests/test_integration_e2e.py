@@ -87,11 +87,13 @@ class TestIntegrationE2E(unittest.TestCase):
                 FakeRegistryEntry("sensor.growbox_air_temperature", dev_id, original_device_class="temperature"),
                 FakeRegistryEntry("sensor.growbox_air_humidity", dev_id, original_device_class="humidity"),
                 FakeRegistryEntry("sensor.growbox_soil_moisture", dev_id, original_device_class="moisture"),
-                FakeRegistryEntry("sensor.growbox_illuminance", dev_id, original_device_class="illuminance"),
-                FakeRegistryEntry("sensor.growbox_conductivity", dev_id),
+                FakeRegistryEntry("sensor.growbox_canopy_illuminance", dev_id, original_device_class="illuminance"),
+                FakeRegistryEntry("sensor.growbox_soil_conductivity", dev_id),
                 FakeRegistryEntry("binary_sensor.growbox_is_day", dev_id),
                 FakeRegistryEntry("binary_sensor.growbox_fault_lockout", dev_id),
                 FakeRegistryEntry("switch.growbox_auto_heating_ssr", dev_id),
+                # Unrelated raw probe on a different device must never be read by Companion
+                FakeRegistryEntry("sensor.raw_ble_probe_moisture", "other_ble_dev", original_device_class="moisture"),
                 # Disabled entity must be ignored
                 FakeRegistryEntry("number.growbox_target_vpd_disabled", dev_id, disabled_by="user"),
             ]
@@ -104,8 +106,8 @@ class TestIntegrationE2E(unittest.TestCase):
             self.assertEqual(discovered["air_temp_entity"], "sensor.growbox_air_temperature")
             self.assertEqual(discovered["air_humidity_entity"], "sensor.growbox_air_humidity")
             self.assertEqual(discovered["soil_moisture_entity"], "sensor.growbox_soil_moisture")
-            self.assertEqual(discovered["illuminance_entity"], "sensor.growbox_illuminance")
-            self.assertEqual(discovered["ec_entity"], "sensor.growbox_conductivity")
+            self.assertEqual(discovered["illuminance_entity"], "sensor.growbox_canopy_illuminance")
+            self.assertEqual(discovered["ec_entity"], "sensor.growbox_soil_conductivity")
             self.assertEqual(discovered["is_day_entity"], "binary_sensor.growbox_is_day")
             self.assertEqual(discovered["auto_heating_entity"], "switch.growbox_auto_heating_ssr")
 
@@ -115,26 +117,42 @@ class TestIntegrationE2E(unittest.TestCase):
             hass.states.set("sensor.growbox_soil_temperature", "26.5")
             hass.states.set("sensor.growbox_air_temperature", "24.0")
             hass.states.set("sensor.growbox_air_humidity", "76.0")
-            hass.states.set("sensor.growbox_soil_moisture", "40.0")
-            hass.states.set("sensor.growbox_illuminance", "7000.0")
-            hass.states.set("sensor.growbox_conductivity", "250.0")
+            hass.states.set("sensor.growbox_soil_moisture", "27.5")
+            hass.states.set("sensor.growbox_canopy_illuminance", "7000.0")
+            hass.states.set("sensor.growbox_soil_conductivity", "170.0")
             hass.states.set("binary_sensor.growbox_is_day", "on")
+            hass.states.set("sensor.raw_ble_probe_moisture", "99.0")
 
-            # Config Flow test
+            # Single-step Config Flow: rejects empty/non-growbox device, creates entry directly for valid ESPHome device
             flow = GrowBoxCompanionConfigFlow()
             flow.hass = hass
-            step1 = await flow.async_step_user(
+            bad = await flow.async_step_user(
+                {
+                    CONF_NAME: "Nursery Box",
+                    CONF_DEVICE_ID: "other_ble_dev",
+                    CONF_INITIAL_PLANT: "paulownia",
+                }
+            )
+            self.assertEqual(bad["type"], "form")
+            self.assertEqual(bad["errors"][CONF_DEVICE_ID], "invalid_esphome_device")
+
+            created = await flow.async_step_user(
                 {
                     CONF_NAME: "Nursery Box",
                     CONF_DEVICE_ID: dev_id,
                     CONF_INITIAL_PLANT: "paulownia",
                 }
             )
-            self.assertEqual(step1["step_id"], "entities")
-            created = await flow.async_step_entities(dict(discovered))
             self.assertEqual(created["type"], "create_entry")
+            self.assertNotIn("soil_moisture_entity", created["data"])
 
-            entry = FakeConfigEntry("entry_1", created["title"], created["data"])
+            # Even if legacy raw probe overrides exist in entry.options, Companion ignores them and reads ESPHome only
+            entry = FakeConfigEntry(
+                "entry_1",
+                created["title"],
+                created["data"],
+                options={"soil_moisture_entity": "sensor.raw_ble_probe_moisture"},
+            )
             ok = await async_setup_entry(hass, entry)
             self.assertTrue(ok)
             self.assertEqual(len(hass.http.static_paths), 1)
@@ -205,38 +223,20 @@ class TestIntegrationE2E(unittest.TestCase):
             self.assertEqual(coord.cycle_state.phase_started_date, "2026-12-03")
             self.assertEqual(len(hass.config_entries.entities), 37)
 
-            # Universal multi-sensor pools (any N entities on any input channel, identical median selector)
-            hass.states.set("sensor.probe_m1", "48.0")
-            hass.states.set("sensor.probe_m2", "53.0")
-            hass.states.set("sensor.probe_m3", "2.0")  # <5% probe-in-air rejected -> mean(48, 53) = 50.5
-            hass.states.set("sensor.probe_ec1", "264.0")
-            hass.states.set("sensor.probe_ec2", "239.0")
-            hass.states.set("sensor.probe_ec3", "65.0")  # median(65, 239, 264) = 239.0
-            hass.states.set("sensor.probe_lux1", "6245.0")
-            hass.states.set("sensor.probe_lux2", "9291.0")
-            hass.states.set("sensor.probe_lux3", "800.0")  # leaf-shaded probe rejected -> median = 6245.0
-            entry.options["soil_moisture_entity"] = [
-                "sensor.probe_m1",
-                "sensor.probe_m2",
-                "sensor.probe_m3",
-            ]
-            entry.options["ec_entity"] = [
-                "sensor.probe_ec1",
-                "sensor.probe_ec2",
-                "sensor.probe_ec3",
-            ]
-            entry.options["illuminance_entity"] = [
-                "sensor.probe_lux1",
-                "sensor.probe_lux2",
-                "sensor.probe_lux3",
-            ]
-            snap_multi = coord.refresh_state()
-            self.assertAlmostEqual(snap_multi.soil_moisture_pct, 50.5)
-            self.assertAlmostEqual(snap_multi.ec_us_cm, 239.0)
-            self.assertAlmostEqual(snap_multi.illuminance_lx, 6245.0)
-            self.assertEqual(coord.pool_stats["soil_moisture_entity"]["active_sensors"], 2)
-            self.assertEqual(coord.pool_stats["soil_moisture_entity"]["configured_sensors"], 3)
-            self.assertEqual(coord.pool_stats["ec_entity"]["active_sensors"], 3)
+            # Companion reads resolved values strictly from ESPHome growbox_controller (ignoring legacy raw probe overrides)
+            snap_esp = coord.refresh_state()
+            self.assertAlmostEqual(snap_esp.soil_moisture_pct, 27.5)
+            self.assertAlmostEqual(snap_esp.ec_us_cm, 170.0)
+            self.assertAlmostEqual(snap_esp.illuminance_lx, 7000.0)
+            self.assertEqual(coord.get_esphome_entity("soil_moisture_entity"), "sensor.growbox_soil_moisture")
+            self.assertEqual(coord.get_esphome_entity("ec_entity"), "sensor.growbox_soil_conductivity")
+
+            # Dynamic entity-registry update: newly registered ESPHome air_vpd sensor is bound live
+            hass.entity_registry.entries.append(FakeRegistryEntry("sensor.growbox_air_vpd", dev_id))
+            hass.states.set("sensor.growbox_air_vpd", "1.12")
+            hass.bus.fire("entity_registry_updated", {"action": "create", "entity_id": "sensor.growbox_air_vpd"})
+            self.assertEqual(coord.get_esphome_entity("air_vpd_entity"), "sensor.growbox_air_vpd")
+            self.assertAlmostEqual(coord.snapshot.air_vpd_kpa, 1.12)
 
             # generate_dashboard service response
             dash_resp = await hass.services.async_call(

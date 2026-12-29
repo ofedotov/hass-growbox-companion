@@ -1,4 +1,4 @@
-"""Config flow and Options flow for GrowBox Companion."""
+"""Config flow and Options flow for GrowBox Companion (bound strictly to ESPHome growbox_controller)."""
 
 from __future__ import annotations
 
@@ -18,16 +18,16 @@ from .const import (
     CONF_INITIAL_PLANT,
     CONF_LUX_TO_PPFD,
     CONF_NAME,
-    CONF_SETPOINT_ENTITIES,
     DEFAULT_LUX_TO_PPFD,
     DEFAULT_NAME,
     DEFAULT_PLANT_ID,
     DOMAIN,
-    INPUT_ENTITY_KEYS,
-    STATUS_ENTITY_KEYS,
 )
-from .coordinator import normalize_entity_list
-from .discovery import discover_esphome_entities
+from .discovery import (
+    discover_esphome_entities,
+    is_valid_controller_discovery,
+    resolve_controller_device_id,
+)
 from .models import (
     AdvancementCriteria,
     ControllerSetpoints,
@@ -37,62 +37,10 @@ from .models import (
 )
 
 
-def _entity_selector_for_key(key: str) -> selector.EntitySelector:
-    if key in CONF_SETPOINT_ENTITIES.values():
-        return selector.EntitySelector(selector.EntitySelectorConfig(domain="number"))
-    if key == "is_day_entity":
-        return selector.EntitySelector(selector.EntitySelectorConfig(domain="binary_sensor", multiple=True))
-    if key in INPUT_ENTITY_KEYS:
-        return selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", multiple=True))
-    if key in (
-        "fault_lockout_entity",
-        "watering_lockout_entity",
-        "humidifier_lockout_entity",
-        "humidifier_empty_entity",
-        "overheat_active_entity",
-    ):
-        return selector.EntitySelector(selector.EntitySelectorConfig(domain="binary_sensor"))
-    if key.startswith("auto_"):
-        return selector.EntitySelector(selector.EntitySelectorConfig(domain="switch"))
-    if key in ("watering_status_entity", "humidifier_tanks_entity"):
-        return selector.EntitySelector(selector.EntitySelectorConfig(domain=["sensor", "text_sensor"]))
-    return selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
-
-
-def _build_mappings_schema(defaults: dict[str, Any]) -> vol.Schema:
-    fields: dict[Any, Any] = {
-        vol.Optional(
-            CONF_LUX_TO_PPFD,
-            default=float(defaults.get(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD)),
-        ): vol.Coerce(float),
-        vol.Optional(
-            CONF_CUSTOM_CATALOG_DIR,
-            default=str(defaults.get(CONF_CUSTOM_CATALOG_DIR, "") or ""),
-        ): str,
-    }
-    for key in INPUT_ENTITY_KEYS + tuple(CONF_SETPOINT_ENTITIES.values()) + STATUS_ENTITY_KEYS:
-        val = defaults.get(key)
-        if key in INPUT_ENTITY_KEYS:
-            eids = normalize_entity_list(val)
-            if eids:
-                fields[vol.Optional(key, default=eids)] = _entity_selector_for_key(key)
-            else:
-                fields[vol.Optional(key)] = _entity_selector_for_key(key)
-        elif val:
-            fields[vol.Optional(key, default=val)] = _entity_selector_for_key(key)
-        else:
-            fields[vol.Optional(key)] = _entity_selector_for_key(key)
-    return vol.Schema(fields)
-
-
 class GrowBoxCompanionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a multi-step config flow for GrowBox Companion."""
+    """Single-step config flow pairing strictly with an ESPHome growbox_controller device."""
 
     VERSION = 1
-
-    def __init__(self) -> None:
-        self._user_data: dict[str, Any] = {}
-        self._discovered: dict[str, str] = {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
@@ -105,23 +53,30 @@ class GrowBoxCompanionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             name = str(user_input.get(CONF_NAME) or DEFAULT_NAME).strip()
-            custom_dir = str(user_input.get(CONF_CUSTOM_CATALOG_DIR) or "").strip()
             device_id = str(user_input.get(CONF_DEVICE_ID) or "").strip()
             initial_plant = str(user_input.get(CONF_INITIAL_PLANT) or DEFAULT_PLANT_ID).strip()
+            lux_to_ppfd = float(user_input.get(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD))
+            custom_dir = str(user_input.get(CONF_CUSTOM_CATALOG_DIR) or "").strip()
 
-            self._user_data = {
-                CONF_NAME: name,
-                CONF_DEVICE_ID: device_id,
-                CONF_INITIAL_PLANT: initial_plant,
-                CONF_CUSTOM_CATALOG_DIR: custom_dir,
-            }
-            self._discovered = discover_esphome_entities(self.hass, device_id) if device_id else {}
-            return await self.async_step_entities()
+            discovered = discover_esphome_entities(self.hass, device_id) if device_id else {}
+            if not device_id or not is_valid_controller_discovery(discovered):
+                errors[CONF_DEVICE_ID] = "invalid_esphome_device"
+            else:
+                return self.async_create_entry(
+                    title=name,
+                    data={
+                        CONF_NAME: name,
+                        CONF_DEVICE_ID: device_id,
+                        CONF_INITIAL_PLANT: initial_plant,
+                        CONF_LUX_TO_PPFD: lux_to_ppfd,
+                        CONF_CUSTOM_CATALOG_DIR: custom_dir,
+                    },
+                )
 
         schema = vol.Schema(
             {
                 vol.Required(CONF_NAME, default=DEFAULT_NAME): str,
-                vol.Optional(CONF_DEVICE_ID): selector.DeviceSelector(
+                vol.Required(CONF_DEVICE_ID): selector.DeviceSelector(
                     selector.DeviceSelectorConfig(integration="esphome")
                 ),
                 vol.Optional(CONF_INITIAL_PLANT, default=DEFAULT_PLANT_ID): selector.SelectSelector(
@@ -130,34 +85,11 @@ class GrowBoxCompanionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
                 ),
+                vol.Optional(CONF_LUX_TO_PPFD, default=DEFAULT_LUX_TO_PPFD): vol.Coerce(float),
                 vol.Optional(CONF_CUSTOM_CATALOG_DIR, default=""): str,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
-
-    async def async_step_entities(self, user_input: dict[str, Any] | None = None):
-        if user_input is not None:
-            data = dict(self._user_data)
-            data[CONF_LUX_TO_PPFD] = float(user_input.get(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD))
-            if CONF_CUSTOM_CATALOG_DIR in user_input:
-                data[CONF_CUSTOM_CATALOG_DIR] = str(user_input.get(CONF_CUSTOM_CATALOG_DIR) or "").strip()
-            for key in ALL_ENTITY_MAPPING_KEYS:
-                val = user_input.get(key)
-                if key in INPUT_ENTITY_KEYS:
-                    eids = normalize_entity_list(val)
-                    if eids:
-                        data[key] = eids if len(eids) > 1 else eids[0]
-                elif val:
-                    data[key] = val
-            return self.async_create_entry(title=data[CONF_NAME], data=data)
-
-        defaults: dict[str, Any] = dict(self._discovered)
-        defaults[CONF_LUX_TO_PPFD] = DEFAULT_LUX_TO_PPFD
-        defaults[CONF_CUSTOM_CATALOG_DIR] = self._user_data.get(CONF_CUSTOM_CATALOG_DIR, "")
-        return self.async_show_form(
-            step_id="entities",
-            data_schema=_build_mappings_schema(defaults),
-        )
 
     @staticmethod
     @callback
@@ -166,12 +98,11 @@ class GrowBoxCompanionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class GrowBoxCompanionOptionsFlow(config_entries.OptionsFlow):
-    """Options flow with entity override mappings and custom plant/phase editor."""
+    """Options flow for ESPHome controller device binding and custom plant/phase editor."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._entry = config_entry
         self._selected_plant_id: str | None = None
-        self._selected_phase_id: str | None = None
 
     def _coordinator(self):
         return self.hass.data[DOMAIN][self._entry.entry_id]
@@ -179,35 +110,64 @@ class GrowBoxCompanionOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
         return self.async_show_menu(
             step_id="init",
-            menu_options=["mappings", "add_plant", "edit_phase", "delete_plant"],
+            menu_options=["controller", "add_plant", "edit_phase", "delete_plant"],
         )
 
-    async def async_step_mappings(self, user_input: dict[str, Any] | None = None):
+    async def async_step_controller(self, user_input: dict[str, Any] | None = None):
+        errors: dict[str, str] = {}
         if user_input is not None:
-            merged_options = dict(self._entry.options)
-            merged_options[CONF_LUX_TO_PPFD] = float(user_input.get(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD))
-            merged_options[CONF_CUSTOM_CATALOG_DIR] = str(user_input.get(CONF_CUSTOM_CATALOG_DIR) or "").strip()
-            for key in ALL_ENTITY_MAPPING_KEYS:
-                val = user_input.get(key)
-                if key in INPUT_ENTITY_KEYS:
-                    eids = normalize_entity_list(val)
-                    if eids:
-                        merged_options[key] = eids if len(eids) > 1 else eids[0]
-                    elif key in self._entry.data:
-                        merged_options[key] = []
-                    else:
-                        merged_options.pop(key, None)
-                elif val:
-                    merged_options[key] = val
-                elif key in self._entry.data:
-                    merged_options[key] = ""
-                else:
-                    merged_options.pop(key, None)
-            return self.async_create_entry(title="", data=merged_options)
+            device_id = str(user_input.get(CONF_DEVICE_ID) or "").strip()
+            discovered = discover_esphome_entities(self.hass, device_id) if device_id else {}
+            if not device_id or not is_valid_controller_discovery(discovered):
+                errors[CONF_DEVICE_ID] = "invalid_esphome_device"
+            else:
+                merged_options = {
+                    k: v
+                    for k, v in self._entry.options.items()
+                    if k not in ALL_ENTITY_MAPPING_KEYS
+                }
+                merged_options[CONF_DEVICE_ID] = device_id
+                merged_options[CONF_LUX_TO_PPFD] = float(
+                    user_input.get(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD)
+                )
+                merged_options[CONF_CUSTOM_CATALOG_DIR] = str(
+                    user_input.get(CONF_CUSTOM_CATALOG_DIR) or ""
+                ).strip()
+                return self.async_create_entry(title="", data=merged_options)
 
         defaults: dict[str, Any] = dict(self._entry.data)
         defaults.update(self._entry.options)
-        return self.async_show_form(step_id="mappings", data_schema=_build_mappings_schema(defaults))
+        cur_dev = resolve_controller_device_id(
+            self.hass,
+            defaults.get(CONF_DEVICE_ID),
+            defaults,
+        )
+        fields: dict[Any, Any] = {}
+        if cur_dev:
+            fields[vol.Required(CONF_DEVICE_ID, default=cur_dev)] = selector.DeviceSelector(
+                selector.DeviceSelectorConfig(integration="esphome")
+            )
+        else:
+            fields[vol.Required(CONF_DEVICE_ID)] = selector.DeviceSelector(
+                selector.DeviceSelectorConfig(integration="esphome")
+            )
+        fields[
+            vol.Optional(
+                CONF_LUX_TO_PPFD,
+                default=float(defaults.get(CONF_LUX_TO_PPFD, DEFAULT_LUX_TO_PPFD)),
+            )
+        ] = vol.Coerce(float)
+        fields[
+            vol.Optional(
+                CONF_CUSTOM_CATALOG_DIR,
+                default=str(defaults.get(CONF_CUSTOM_CATALOG_DIR, "") or ""),
+            )
+        ] = str
+        return self.async_show_form(
+            step_id="controller",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+        )
 
     async def async_step_add_plant(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
